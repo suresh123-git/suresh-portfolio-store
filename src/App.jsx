@@ -5,7 +5,7 @@ import { stops } from './data'
 import Store, { sceneColors } from './scene/Store'
 import { Cart, INTRO_Z, Rig } from './scene/Rig'
 import { motion } from './scene/motion'
-import { AisleNav, ItemCard, Loader, LookButtons, Panel, PhotoBox, RouteMap, TopBar } from './ui/Overlay'
+import { AisleNav, EmailCard, emailMe, ItemCard, Loader, LookButtons, Panel, PhotoBox, RouteMap, TopBar } from './ui/Overlay'
 
 const LAST = stops.length - 1
 const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
@@ -47,7 +47,9 @@ export default function App() {
   }, [theme])
   const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), [])
   const sc = sceneColors[theme]
-  const modalOpen = !!(item || photo)
+  const [emailOpen, setEmailOpen] = useState(false)
+  const openEmail = useCallback(() => emailMe(() => setEmailOpen(true)), [])
+  const modalOpen = !!(item || photo || emailOpen)
 
   const go = useCallback((i) => {
     if (motion.intro < 1) return
@@ -243,7 +245,7 @@ export default function App() {
           <directionalLight position={[4, 10, 6]} intensity={sc.sun} />
           <directionalLight position={[-5, 8, -30]} intensity={sc.fill} />
           <Suspense fallback={null}>
-            <Store onSelect={setItem} onPhoto={setPhoto} onRestart={() => go(0)} active={stop} dark={theme === 'dark'} />
+            <Store onSelect={setItem} onPhoto={setPhoto} onRestart={() => go(0)} onEmail={openEmail} active={stop} dark={theme === 'dark'} />
             <Preload all />
           </Suspense>
           <Rig target={target} onStop={setStop} reduced={reducedMotion} ready={ready} />
@@ -251,7 +253,7 @@ export default function App() {
         </Canvas>
       </div>
       <TopBar theme={theme} onTheme={toggleTheme} />
-      <Panel stop={stops[stop]} onItem={setItem} onPhoto={setPhoto} />
+      <Panel stop={stops[stop]} onItem={setItem} onPhoto={setPhoto} onEmail={openEmail} />
       <AisleNav active={stop} onGo={go} />
       <RouteMap onGo={go} />
       {ready && <LookButtons onTurn={turn} />}
@@ -268,6 +270,7 @@ export default function App() {
           )}
         </p>
       )}
+      {emailOpen && <EmailCard onClose={() => setEmailOpen(false)} />}
       {item && <ItemCard item={item} color={stops[stop].color} onClose={() => setItem(null)} />}
       {photo && <PhotoBox photo={photo} onClose={() => setPhoto(null)} />}
       <Loader onDone={() => setReady(true)} />
