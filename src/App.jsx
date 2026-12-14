@@ -41,6 +41,7 @@ export default function App() {
     if (modalOpen) return undefined
     let acc = 0
     let lockedUntil = 0
+    let lockCap = 0
     const ready = () => motion.intro >= 1
     const step = (dir) => {
       const now = performance.now()
@@ -48,11 +49,20 @@ export default function App() {
       const next = Math.min(Math.max(Math.round(target.current) + dir, 0), LAST)
       if (next === target.current) return
       lockedUntil = now + 900
+      lockCap = now + 1800
       go(next)
     }
     const inUi = (e) => e.target instanceof Element && e.target.closest('.panel, .nav, .top, .modal')
     const onWheel = (e) => {
       if (inUi(e)) return
+      // Trackpads keep sending momentum events after the fingers lift: while they keep coming,
+      // hold the lock (up to 1.8 s) so one gesture can never skip two aisles.
+      const now = performance.now()
+      if (now < lockedUntil) {
+        lockedUntil = Math.min(Math.max(lockedUntil, now + 260), lockCap)
+        acc = 0
+        return
+      }
       acc += e.deltaY
       clearTimeout(snapTimer.current)
       snapTimer.current = setTimeout(() => (acc = 0), 180)
@@ -125,7 +135,7 @@ export default function App() {
           <directionalLight position={[4, 10, 6]} intensity={1.1} />
           <directionalLight position={[-5, 8, -30]} intensity={0.5} />
           <Suspense fallback={null}>
-            <Store onSelect={setItem} onPhoto={setPhoto} />
+            <Store onSelect={setItem} onPhoto={setPhoto} active={stop} />
             <Preload all />
           </Suspense>
           <Rig target={target} onStop={setStop} reduced={reducedMotion} ready={ready} />

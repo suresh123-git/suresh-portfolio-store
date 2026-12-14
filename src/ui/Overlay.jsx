@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
-import { profile, stops } from '../data'
+import { build, profile, stops } from '../data'
 import { motion } from '../scene/motion'
 
 export function TopBar() {
@@ -54,26 +54,29 @@ function Checkout() {
   return (
     <div className="checkout">
       <div className="receipt">
-        <p>
+        <p style={{ '--i': 0 }}>
           <span>Backend engineering</span>
           <b>4+ yrs</b>
         </p>
-        <p>
+        <p style={{ '--i': 1 }}>
           <span>Agentic AI (LangGraph, MCP, RAG)</span>
           <b>✓</b>
         </p>
-        <p>
+        <p style={{ '--i': 2 }}>
           <span>Google Build with AI</span>
           <b>2nd</b>
         </p>
-        <p>
+        <p style={{ '--i': 3 }}>
           <span>Delivery fee</span>
           <b>₹0</b>
         </p>
-        <p className="total">
+        <p className="total" style={{ '--i': 4 }}>
           <span>Total</span>
           <b>1 great hire</b>
         </p>
+        <span className="stamp" aria-hidden="true">
+          Ready to join
+        </span>
       </div>
       <p className="pay-title">Pay with</p>
       <div className="pays">
@@ -197,6 +200,22 @@ export function Panel({ stop, onItem, onPhoto }) {
           </a>
         )}
         {stop.checkout && <Checkout />}
+        {stop.id === 'entrance' && (
+          <details className="build">
+            <summary>{build.title}</summary>
+            <dl>
+              {build.lines.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <a href={build.repo} target="_blank" rel="noreferrer">
+              Source on GitHub ↗
+            </a>
+          </details>
+        )}
       </div>
     </aside>
   )
@@ -323,7 +342,12 @@ export function ItemCard({ item, color, onClose }) {
       <h2>{item.tag}</h2>
       {item.role && <p className="item-role">{item.role}</p>}
       <p className="price">{item.price}</p>
-      <p>{item.kicker === 'Customer review' ? `“${item.text}”` : item.text}</p>
+      <p className="item-text">{item.kicker === 'Customer review' ? `“${item.text}”` : item.text}</p>
+      {item.link && (
+        <a className="pill card-link" href={item.link.href} target="_blank" rel="noreferrer">
+          {item.link.label} ↗
+        </a>
+      )}
     </Modal>
   )
 }

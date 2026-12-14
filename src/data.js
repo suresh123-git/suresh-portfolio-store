@@ -24,6 +24,19 @@ export const colors = {
   paper: '#ffffff',
 }
 
+// "How this store was built": shown on a staff-only board by the entrance and in the entrance panel.
+export const build = {
+  title: 'How this store was built',
+  lines: [
+    ['Engine', 'React 19 + React Three Fiber (three.js)'],
+    ['3D models', '0 files: every shelf, rack and robot is simple shapes in code'],
+    ['Size', 'about 375 KB gzipped, fonts and photos aside'],
+    ['Motion', 'timed ease-in-out glides, one aisle per gesture'],
+    ['Content', 'one data file drives the 3D world and the side panel'],
+  ],
+  repo: 'https://github.com/suresh123-git/suresh-portfolio-store',
+}
+
 export const ticker =
   'NOW HIRING? ME.   ·   4+ YEARS OF BACKEND   ·   KAFKA · NESTJS · AWS   ·   LANGGRAPH · MCP · RAG   ·   RUNNER-UP, GOOGLE BUILD WITH AI 2026   ·   FRESH CODE DAILY   ·   '
 
@@ -50,6 +63,7 @@ export const stops = [
     label: 'Akrivia',
     color: 'teal',
     prop: 'kafka',
+    brands: ['NestJS', 'Kafka', 'Redis', 'GraphQL', 'Lambda', 'Jest', 'Express', 'Docker'],
     kicker: 'Aisle 01 · 2021 – 2026',
     title: 'Akrivia Automation',
     sign: 'Akrivia',
@@ -77,6 +91,7 @@ export const stops = [
     label: 'Coforge',
     color: 'sun',
     prop: 'printer',
+    brands: ['Node.js', 'ECS', 'DynamoDB', 'S3', 'Fargate', 'LangGraph', 'MCP', 'RAG'],
     kicker: 'Aisle 02 · 2026 – now',
     title: 'Coforge',
     role: 'Senior Software Engineer · for Eli Lilly',
@@ -99,6 +114,7 @@ export const stops = [
     label: 'AI Lab',
     color: 'tomato',
     prop: 'robot',
+    brands: ['Vertex AI', 'Chirp', 'LangGraph', 'MongoDB', 'NestJS', 'React', 'GCP', 'RAG'],
     kicker: 'Aisle 03 · Google Build with AI 2026',
     title: 'Runner-up, nationally',
     sign: 'AI Lab',
@@ -123,6 +139,7 @@ export const stops = [
     label: 'Moonlight',
     color: 'plum',
     prop: 'moon',
+    brands: ['/review', '/design', '/ship', 'Skills', 'Rules', 'Cursor', 'Copilot', 'Codex'],
     kicker: 'Aisle 04 · Open source',
     title: 'moonlight',
     role: 'A Claude Code plugin for engineering standards',
@@ -143,6 +160,7 @@ export const stops = [
     label: 'Stack',
     color: 'teal',
     prop: 'jars',
+    brands: ['TypeScript', 'RabbitMQ', 'BigQuery', 'Redshift', 'Grafana', 'CloudFront', 'EC2', 'Claude Code'],
     kicker: 'Aisle 05 · Always in stock',
     title: 'The stack',
     sign: 'Stack',
@@ -165,6 +183,7 @@ export const stops = [
     label: 'Reviews',
     color: 'plum',
     prop: 'star',
+    brands: ['Ownership', 'Calm', 'Mentor', 'Reliable', 'Resilient', 'Tested', 'Clean code', 'Teamwork'],
     kicker: 'Aisle 06 · Customer reviews',
     title: 'Outside voices',
     sign: 'Reviews',

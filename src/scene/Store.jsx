@@ -3,7 +3,7 @@ import { colors, stops, ticker } from '../data'
 import { CEILING, END_Z, SHELF_X, WALL_X, sideOf, stopZ } from './layout'
 import Shelf from './Shelf'
 import Label from './Label'
-import { Counter, Doors, Entrance, JarsDisplay, KafkaDisplay, MoonDisplay, PhotoWall, PrinterDisplay, ReviewWall, RobotDisplay, StarDisplay, Ticker } from './Props'
+import { BuildBoard, Counter, Doors, Entrance, JarsDisplay, KafkaDisplay, MoonDisplay, PhotoWall, PrinterDisplay, ReviewWall, RobotDisplay, StarDisplay, Ticker } from './Props'
 
 const C = colors
 const RUN = 12
@@ -111,12 +111,13 @@ function Shell() {
   )
 }
 
-export default function Store({ onSelect, onPhoto }) {
+export default function Store({ onSelect, onPhoto, active }) {
   return (
     <group>
       <Shell />
       <Entrance />
       <Doors z={11} />
+      <BuildBoard onSelect={onSelect} />
       <Ticker text={ticker} position={[0, 4.13, 0.05]} />
       {stops.map((stop, i) => {
         if (stop.id === 'entrance') return null
@@ -126,7 +127,7 @@ export default function Store({ onSelect, onPhoto }) {
           return (
             <group key={stop.id}>
               <HangingSign z={z0 + 0.5} stop={stop} color={color} />
-              <Counter position={[-1.7, 0, z0 - 1]} />
+              <Counter position={[-1.7, 0, z0 - 1]} active={active === i} />
             </group>
           )
         }
@@ -150,6 +151,8 @@ export default function Store({ onSelect, onPhoto }) {
               title={`${stop.no} · ${stop.label.toUpperCase()}`}
               tags={stop.items}
               onSelect={onSelect}
+              brands={stop.brands}
+              brandBoard={3}
             />
             )}
             <Shelf
@@ -161,6 +164,7 @@ export default function Store({ onSelect, onPhoto }) {
               palette={palettes[stop.color]}
               seed={i * 7 + 4}
               title={`${stop.no} · ${stop.label.toUpperCase()}`}
+              brands={stop.brands ? [...stop.brands.slice(4), ...stop.brands.slice(0, 4)] : []}
             />
             {Prop && <Prop position={[s * 1.4, 0, z0 - 6]} />}
             {stop.photos && (

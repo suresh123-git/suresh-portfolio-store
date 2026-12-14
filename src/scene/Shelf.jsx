@@ -5,15 +5,29 @@ import { SHELF_DEPTH, rng } from './layout'
 import Label from './Label'
 
 const BOARDS = [0.12, 0.72, 1.32, 1.92]
+const C_ACCENT = [colors.sun, colors.tomato, colors.teal, colors.plum]
 const HEIGHT = 2.35
 
-function stock(length, seed, palette) {
+const SLOT_GAP = 1.45
+const SLOT_W = 0.44
+export const slotZ = (k) => -0.45 - k * SLOT_GAP
+
+function stock(length, seed, palette, brandBoard, brandCount) {
   const r = rng(seed)
   const boxes = []
   const cans = []
-  BOARDS.forEach((by) => {
+  BOARDS.forEach((by, bi) => {
     let z = -0.12
     while (z > -length + 0.3) {
+      // Leave room for the labelled "brand" boxes on this board.
+      if (bi === brandBoard) {
+        const k = Math.round((-0.45 - z) / SLOT_GAP)
+        const sz = slotZ(k)
+        if (k >= 0 && k < brandCount && z <= sz + 0.06 && z > sz - SLOT_W - 0.04) {
+          z = sz - SLOT_W - 0.05
+          continue
+        }
+      }
       const w = 0.18 + r() * 0.24
       const h = 0.18 + r() * 0.3
       const d = 0.28 + r() * 0.26
@@ -70,9 +84,29 @@ export function TagCard({ item, color, onSelect, position, rotation }) {
   )
 }
 
-// One run of shelving. Built in local space with its front facing +x; `flip` turns it to face -x.
-export default function Shelf({ x, zStart, length, color, palette, seed, flip = false, title, tags = [], onSelect }) {
-  const { boxes, cans } = useMemo(() => stock(length, seed, palette), [length, seed, palette])
+function BrandBox({ name, accent, position }) {
+  return (
+    <group position={position}>
+      <mesh>
+        <boxGeometry args={[0.42, 0.34, SLOT_W - 0.02]} />
+        <meshStandardMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0.13, 0]}>
+        <boxGeometry args={[0.425, 0.08, SLOT_W - 0.015]} />
+        <meshStandardMaterial color={accent} />
+      </mesh>
+      <Label size={0.062} position={[0.212, -0.03, 0]} rotation={[0, Math.PI / 2, 0]} maxWidth={0.4} textAlign="center">
+        {name}
+      </Label>
+    </group>
+  )
+}
+
+// One run of shelving, built in local space with its front facing +x; `flip` turns it to face -x.
+// `brands` puts labelled boxes on one board (`brandBoard`), one per slot.
+export default function Shelf({ x, zStart, length, color, palette, seed, flip = false, title, tags = [], onSelect, brands = [], brandBoard = 2 }) {
+  const slots = Math.min(brands.length, Math.floor((length - 0.6) / SLOT_GAP) + 1)
+  const { boxes, cans } = useMemo(() => stock(length, seed, palette, brandBoard, slots), [length, seed, palette, brandBoard, slots])
   const pos = flip ? [x, 0, zStart - length] : [x, 0, zStart]
   const rot = flip ? [0, Math.PI, 0] : [0, 0, 0]
   const mid = -length / 2
@@ -128,6 +162,14 @@ export default function Shelf({ x, zStart, length, color, palette, seed, flip = 
         ))}
       </Instances>
 
+      {brands.slice(0, slots).map((b, k) => (
+        <BrandBox
+          key={b}
+          name={b}
+          accent={k % 2 ? color : C_ACCENT[k % C_ACCENT.length]}
+          position={[SHELF_DEPTH / 2 - 0.24, BOARDS[brandBoard] + 0.19, slotZ(k) - SLOT_W / 2]}
+        />
+      ))}
       {tags.map((t, i) => {
         const col = Math.floor(i / 2)
         const row = i % 2
