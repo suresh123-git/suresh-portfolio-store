@@ -1,0 +1,151 @@
+// All content for the 3D walk-through. Each stop is one place the camera parks.
+
+export const profile = {
+  name: 'Suresh',
+  fullName: 'Lingala Suresh',
+  email: 'lingalasuresh0606@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/lingalasuresh',
+  github: 'https://github.com/suresh123-git',
+  resume: './resume/Suresh_Lingala_Backend.pdf',
+  resumeFile: 'Suresh_Lingala_Backend.pdf',
+  // The classic, scrollable portfolio.
+  portfolio: 'https://sureshlingala.onrender.com',
+}
+
+export const colors = {
+  sun: '#ffcf4d',
+  sunDeep: '#ffb41f',
+  teal: '#0f9b8e',
+  tomato: '#ff5a36',
+  plum: '#7b4fd6',
+  ink: '#2b1d16',
+  cream: '#fdf6e3',
+  creamDeep: '#f3e4c2',
+  paper: '#ffffff',
+}
+
+export const stops = [
+  {
+    id: 'entrance',
+    no: '00',
+    label: 'Entrance',
+    color: 'sun',
+    kicker: 'Welcome to my server floor',
+    title: "I'm Suresh.",
+    role: 'Senior Software Engineer · Backend & Agentic AI',
+    summary:
+      'Four aisles, 4+ years of backends that hold up under load and AI agents that think. Scroll, swipe or use the arrow keys to walk. Click anything with a tag.',
+    items: [
+      { tag: 'Experience', price: '4+ yrs', text: 'Cloud-native backends in Node.js, NestJS, Kafka and AWS, and now agentic AI with LangGraph, MCP and RAG.' },
+      { tag: 'Now at', price: 'Coforge', text: 'Senior Software Engineer at Coforge, building for Eli Lilly. Before that, nearly four years at Akrivia Automation.' },
+      { tag: 'Based in', price: 'Hyderabad', text: 'Hyderabad, India. Open to senior backend and agentic AI roles.' },
+    ],
+  },
+  {
+    id: 'akrivia',
+    no: '01',
+    label: 'Akrivia',
+    color: 'teal',
+    prop: 'kafka',
+    kicker: 'Aisle 01 · 2021 – 2026',
+    title: 'Akrivia Automation',
+    sign: 'Akrivia',
+    role: 'Intern → Software Development Engineer',
+    summary:
+      'An HR and workforce platform for large organisations. I started on features and moved into the plumbing: services, events, caching and the cloud bill.',
+    items: [
+      { tag: 'Microservices', price: '−40% deploys', text: 'Migrated an Express.js monolith to NestJS microservices. Deployment time dropped by 40%.' },
+      { tag: 'Kafka', price: '100K+/day', text: 'Rebuilt scheduling on Apache Kafka so 100K+ daily transactions sync through events, automating 95% of workflows.' },
+      {
+        tag: 'Why Kafka?',
+        price: 'Replayable',
+        text: "Thousands of records a second arrive from microservices and biometric devices, and every one had to be kept and replayable. SQS and RabbitMQ drop a message once it's consumed, and Redis keeps data in memory. Kafka's partitioned, durable log gave us throughput, per-key ordering and a history new services can replay.",
+      },
+      { tag: 'REST + Redis', price: '<200 ms', text: 'Restructured queries, added indexes and Redis caching. Responses went from seconds to under 200 ms with 3× throughput.' },
+      { tag: 'GraphQL', price: '−80% errors', text: 'Built GraphQL APIs for a SaaS mobile platform serving 100K+ daily requests: 40% faster, 80% fewer errors.' },
+      { tag: 'AWS Lambda', price: '−30% cost', text: 'Moved workloads to AWS Lambda and cut infrastructure cost by 30%.' },
+      { tag: 'Jest + CI', price: '90%+', text: 'Introduced Jest unit tests and wired them into CI/CD, reaching 90%+ coverage.' },
+      { tag: 'Timesheet', price: '50K+ users', text: 'As an intern, designed and shipped the Timesheet module end to end, with caching on its hottest APIs. 50K+ people use it.' },
+    ],
+  },
+  {
+    id: 'coforge',
+    no: '02',
+    label: 'Coforge',
+    color: 'sun',
+    prop: 'printer',
+    kicker: 'Aisle 02 · 2026 – now',
+    title: 'Coforge',
+    role: 'Senior Software Engineer · for Eli Lilly',
+    summary: 'A global IT services company. I build for Eli Lilly, lead agentic AI work and mentor the engineers around me.',
+    items: [
+      { tag: 'Sitemap to PDF', price: '−70% manual', text: 'Own the design and core build of a Node.js tool that crawls website sitemaps and renders industry-standard PDFs. Manual capture time down about 70% (our estimate).' },
+      { tag: 'At scale', price: '1000s/day', text: 'Runs on AWS ECS/Fargate, DynamoDB and S3, generating thousands of PDFs a day.' },
+      {
+        tag: 'Why DynamoDB?',
+        price: 'Serverless',
+        text: "Crawl load comes in bursts and we didn't want to run a database server. DynamoDB is serverless and scales on demand, its fast key lookups suit how we track crawl and render state, and Fargate tasks reach it through IAM roles with no database credentials to manage.",
+      },
+      { tag: 'Agentic AI', price: 'LangGraph', text: 'Build multi-level agentic AI workflows with LangGraph, MCP and RAG, traced in LangSmith.' },
+      { tag: 'Mentoring', price: 'Code review', text: 'Mentor junior engineers and review their pull requests.' },
+    ],
+  },
+  {
+    id: 'ailab',
+    no: '03',
+    label: 'AI Lab',
+    color: 'tomato',
+    prop: 'robot',
+    kicker: 'Aisle 03 · Google Build with AI 2026',
+    title: 'Runner-up, nationally',
+    sign: 'AI Lab',
+    role: 'Smart Health track · Team GHC',
+    summary:
+      'Government Health Connect: an AI platform for public health centres, built by a five-person team. It placed 2nd nationally at Google Build with AI: Code for Communities.',
+    items: [
+      { tag: 'Backend', price: 'NestJS', text: 'Architected the NestJS and MongoDB inventory backend for a multi-hospital pilot.' },
+      { tag: 'Stockouts', price: 'AI forecast', text: 'Built AI stockout prediction that recommends moving medicine between facilities before shelves run empty.' },
+      { tag: 'Voice agent', price: '7 languages', text: 'Built a voice assistant in 7 Indian languages, including Telugu, Hindi and English, on Vertex AI, LangGraph, RAG, MCP and Google Chirp.' },
+      { tag: 'Result', price: '2nd in India', text: 'Runner-up, Track 03 Public Health / Smart Health, at Google Build with AI: Code for Communities Demo Day.' },
+    ],
+    photos: [
+      { src: './photos/team-1.jpg', caption: 'Team GHC at Demo Day' },
+      { src: './photos/booklet.jpg', caption: 'Runner-up, in the official booklet', tall: true },
+      { src: './photos/team-3.jpg', caption: 'After the demo' },
+    ],
+  },
+  {
+    id: 'moonlight',
+    no: '04',
+    label: 'Moonlight',
+    color: 'plum',
+    prop: 'moon',
+    kicker: 'Aisle 04 · Open source',
+    title: 'moonlight',
+    role: 'A Claude Code plugin for engineering standards',
+    summary:
+      'One canonical toolkit of slash commands, skills, rules and standards, with an adapter per IDE, so AI assistants code like a disciplined senior engineer.',
+    items: [
+      { tag: 'Commands', price: '42', text: 'Slash commands like /review, /design and /production-check.' },
+      { tag: 'Skills', price: '32', text: '32 skills, 23 of them stack-aware.' },
+      { tag: 'IDEs', price: '5', text: 'Adapters for Claude Code, Cursor, GitHub Copilot, Windsurf and Codex.' },
+      { tag: 'Dependencies', price: '0', text: 'Zero runtime dependencies. MIT licensed.' },
+    ],
+    link: { label: 'View on GitHub', href: 'https://github.com/suresh123-git/engineering-standards-plugin' },
+    install: '/plugin marketplace add suresh123-git/engineering-standards-plugin\n/plugin install moonlight@moonlight',
+  },
+  {
+    id: 'checkout',
+    no: '05',
+    label: 'Checkout',
+    color: 'tomato',
+    prop: 'counter',
+    kicker: 'Counter 01 · Express hiring',
+    title: 'Ready to check out?',
+    sign: 'Express hiring',
+    role: 'Total: 4+ years of backend & agentic AI',
+    summary: 'No queue at this counter. Pick how you want to reach me.',
+    items: [],
+    checkout: true,
+  },
+]

@@ -1,1 +1,47 @@
-# suresh-portfolio-store
+# Suresh's Server Floor
+
+A 3D walk-through portfolio. Instead of scrolling a page, you push a cart down the aisles of a
+"server floor": each aisle is a chapter of my career, every price tag on the shelves opens a
+detail card, and the walk ends at a checkout counter with my contact details.
+
+Companion to the classic portfolio at https://sureshlingala.onrender.com.
+
+| Stop | What's there |
+|---|---|
+| 00 Entrance | Welcome arch, reception desk with chai, portrait |
+| 01 Akrivia | Kafka racks and conveyor, price tags for each win (−40% deploys, 100K+/day…) |
+| 02 Coforge | PDF factory printer, AWS crates, the DynamoDB trade-off |
+| 03 AI Lab | Robot agent, runner-up trophy, Demo Day photos |
+| 04 Moonlight | Floating moon and the open-source plugin |
+| 05 Checkout | POS receipt, "pay with" email / LinkedIn / resume / GitHub |
+
+## Controls
+
+Scroll, swipe up/down, arrow keys / WASD / space, or the aisle bar at the bottom.
+Click a price tag or photo in 3D, or use the side panel (keyboard and screen-reader friendly).
+
+## Run
+
+```bash
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # static files in dist/
+npm run lint
+```
+
+## Edit
+
+All content is in `src/data.js`. The 3D world is in `src/scene/`
+(`Store.jsx` lays out the aisles, `Props.jsx` holds the displays, `Rig.jsx` the camera and cart),
+and the HTML overlay is in `src/ui/Overlay.jsx`.
+
+## Built with
+
+React 19, Vite, three.js via React Three Fiber and drei. No 3D model files: everything is built
+from simple shapes, so it loads fast. Light mode only; respects `prefers-reduced-motion`, and
+falls back to a link to the classic site when WebGL isn't available.
+
+## Deploy (Render)
+
+`render.yaml` is a Render Blueprint for a free static site: Render dashboard → **New → Blueprint**
+→ pick this repo. It builds with `npm ci && npm run build` on Node 22 and serves `dist/`.
