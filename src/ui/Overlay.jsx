@@ -35,7 +35,7 @@ export function TopBar({ theme, onTheme }) {
   )
 }
 
-function CopyEmail() {
+function CopyEmail({ onEmail }) {
   const [copied, setCopied] = useState(false)
   return (
     <button
@@ -47,7 +47,7 @@ function CopyEmail() {
           setCopied(true)
           setTimeout(() => setCopied(false), 1800)
         } catch {
-          window.location.href = `mailto:${profile.email}`
+          onEmail()
         }
       }}
     >
@@ -60,7 +60,7 @@ function CopyEmail() {
   )
 }
 
-function Checkout() {
+function Checkout({ onEmail }) {
   return (
     <div className="checkout">
       <div className="receipt">
@@ -90,7 +90,7 @@ function Checkout() {
       </div>
       <p className="pay-title">Pay with</p>
       <div className="pays">
-        <CopyEmail />
+        <CopyEmail onEmail={onEmail} />
         <a className="pay" href={profile.linkedin} target="_blank" rel="noreferrer">
           <span className="pay-ic">in</span>
           <span>
@@ -145,7 +145,7 @@ function Install({ code }) {
   )
 }
 
-export function Panel({ stop, onItem, onPhoto }) {
+export function Panel({ stop, onItem, onPhoto, onEmail }) {
   const [open, setOpen] = useState(() => window.innerWidth > 720)
   const body = useRef()
   useEffect(() => {
@@ -209,7 +209,7 @@ export function Panel({ stop, onItem, onPhoto }) {
             {stop.link.label} ↗
           </a>
         )}
-        {stop.checkout && <Checkout />}
+        {stop.checkout && <Checkout onEmail={onEmail} />}
         {stop.id === 'entrance' && (
           <details className="build">
             <summary>{build.title}</summary>
@@ -372,6 +372,60 @@ function Modal({ onClose, label, children, className = '' }) {
         {children}
       </div>
     </div>
+  )
+}
+
+const MAIL_SUBJECT = 'Hello from your Server Floor'
+const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(MAIL_SUBJECT)}`
+const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent(MAIL_SUBJECT)}`
+const outlook = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(profile.email)}&subject=${encodeURIComponent(MAIL_SUBJECT)}`
+
+// Phones always have a mail app, so tapping Email goes straight there. On a computer a
+// mailto: link does nothing (Chrome shows it as cancelled) unless a desktop mail app is set
+// up, so offer the address with copy, Gmail, Outlook and mail-app options instead.
+const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+export function emailMe(openCard) {
+  if (coarse) window.location.href = mailto
+  else openCard()
+}
+
+export function EmailCard({ onClose }) {
+  const [copied, setCopied] = useState(false)
+  const field = useRef()
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+    } catch {
+      // Clipboard API blocked (for example inside an iframe): select the text and copy that.
+      field.current?.select()
+      document.execCommand?.('copy')
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
+  }
+  return (
+    <Modal onClose={onClose} label="Email Suresh" className="t-tomato email-card">
+      <p className="tag-kicker">Email me</p>
+      <h2>Say hello</h2>
+      <p className="item-text">Pick whichever works for you.</p>
+      <div className="email-row">
+        <input ref={field} readOnly value={profile.email} aria-label="Email address" onFocus={(e) => e.target.select()} />
+        <button type="button" className="pill" onClick={copy}>
+          {copied ? 'Copied!' : 'Copy'}
+        </button>
+      </div>
+      <div className="email-apps">
+        <a className="pill ghost" href={gmail} target="_blank" rel="noreferrer">
+          Gmail ↗
+        </a>
+        <a className="pill ghost" href={outlook} target="_blank" rel="noreferrer">
+          Outlook ↗
+        </a>
+        <a className="pill ghost" href={mailto}>
+          Mail app
+        </a>
+      </div>
+    </Modal>
   )
 }
 

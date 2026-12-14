@@ -141,7 +141,7 @@ function downloadResume() {
 }
 
 // The yellow wall at the far end of the store: thanks, contact signs, store hours and a way back.
-export default function EndWall({ onRestart }) {
+export default function EndWall({ onRestart, onEmail }) {
   return (
     <group>
       <mesh position={[0, CEILING / 2, END_Z]}>
@@ -154,7 +154,7 @@ export default function EndWall({ onRestart }) {
       <Label size={0.15} position={[0, 3.45, Z]} weight="semi">
         Lingala Suresh · backend & agentic AI · Hyderabad
       </Label>
-      <ExitSign title="EMAIL ME" sub="Say hello" color={C.tomato} position={[-1.95, 2.85, Z]} onPress={() => (window.location.href = `mailto:${profile.email}`)} />
+      <ExitSign title="EMAIL ME" sub="Say hello" color={C.tomato} position={[-1.95, 2.85, Z]} onPress={onEmail} />
       <ExitSign title="LINKEDIN" sub="in/lingalasuresh" color={C.teal} position={[0, 2.85, Z]} onPress={() => open(profile.linkedin)} />
       <ExitSign title="RESUME" sub="Download PDF" color={C.sun} position={[1.95, 2.85, Z]} onPress={downloadResume} />
       <WalkAgainDoor onPress={onRestart} position={[-1.15, 0, Z]} />

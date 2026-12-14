@@ -108,11 +108,11 @@ function Shell({ sc }) {
   )
 }
 
-export default function Store({ onSelect, onPhoto, onRestart, active, dark = false }) {
+export default function Store({ onSelect, onPhoto, onRestart, onEmail, active, dark = false }) {
   return (
     <group>
       <Shell sc={dark ? sceneColors.dark : sceneColors.light} />
-      <EndWall onRestart={onRestart} />
+      <EndWall onRestart={onRestart} onEmail={onEmail} />
       <Entrance />
       <Doors z={11} />
       <BuildBoard onSelect={onSelect} />
