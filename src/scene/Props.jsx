@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useCursor, useTexture } from '@react-three/drei'
 import { Shape, SRGBColorSpace } from 'three'
-import { colors } from '../data'
+import { build, colors } from '../data'
 import Label from './Label'
 import { easeOutCubic, motion } from './motion'
 
@@ -426,9 +426,110 @@ export function MoonDisplay(props) {
 }
 
 // ---------- 05 Checkout ----------
-export function Counter(props) {
+function ReceiptPrinter({ active, ...props }) {
+  const paper = useRef()
+  const t = useRef(0)
+  useFrame((_, dt) => {
+    t.current = active ? Math.min(t.current + dt / 2.6, 1) : 0
+    if (paper.current) {
+      const k = easeOutCubic(t.current)
+      paper.current.scale.y = Math.max(k, 0.001)
+      paper.current.visible = k > 0.002
+    }
+  })
   return (
     <group {...props}>
+      <mesh position={[0, 0.09, 0]}>
+        <boxGeometry args={[0.32, 0.18, 0.3]} />
+        <meshStandardMaterial color={C.ink} />
+      </mesh>
+      <mesh position={[0, 0.181, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.24, 0.03]} />
+        <meshBasicMaterial color="#000000" />
+      </mesh>
+      {/* the receipt grows up out of the slot */}
+      <group ref={paper} position={[0, 0.18, 0.02]} rotation={[-0.25, 0, 0]}>
+        <group position={[0, 0.3, 0]}>
+          <mesh>
+            <planeGeometry args={[0.22, 0.6]} />
+            <meshStandardMaterial color="#fffdf6" side={2} />
+          </mesh>
+          {[0.22, 0.15, 0.08, 0.01, -0.06, -0.13].map((y, i) => (
+            <mesh key={y} position={[i % 2 ? 0.02 : -0.01, y, 0.002]}>
+              <planeGeometry args={[i === 5 ? 0.16 : 0.12 + (i % 3) * 0.02, 0.018]} />
+              <meshBasicMaterial color={i === 5 ? C.tomato : '#8a7a6e'} />
+            </mesh>
+          ))}
+        </group>
+      </group>
+    </group>
+  )
+}
+
+export function BuildBoard({ onSelect }) {
+  const [hover, setHover] = useState(false)
+  useCursor(hover)
+  const item = {
+    kicker: 'Staff only',
+    tag: build.title,
+    price: '0 model files',
+    text: build.lines.map(([k, v]) => `${k}: ${v}`).join('\n'),
+    link: { label: 'Source on GitHub', href: build.repo },
+  }
+  return (
+    <group
+      position={[2.45, 0, -3]}
+      rotation={[0, -0.4, 0]}
+      scale={hover ? 1.04 : 1}
+      onClick={(e) => {
+        e.stopPropagation()
+        onSelect(item)
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        setHover(true)
+      }}
+      onPointerOut={() => setHover(false)}
+    >
+      {[-0.7, 0.7].map((x) => (
+        <mesh key={x} position={[x, 0.55, 0]}>
+          <boxGeometry args={[0.06, 1.1, 0.06]} />
+          <meshStandardMaterial color={C.ink} />
+        </mesh>
+      ))}
+      <mesh position={[0, 1.55, -0.02]}>
+        <boxGeometry args={[1.66, 1.36, 0.05]} />
+        <meshStandardMaterial color={C.ink} />
+      </mesh>
+      <mesh position={[0, 1.55, 0.006]}>
+        <planeGeometry args={[1.54, 1.24]} />
+        <meshBasicMaterial color={hover ? '#26332f' : '#1e2a27'} />
+      </mesh>
+      <mesh position={[0, 2.06, 0.01]}>
+        <planeGeometry args={[1.54, 0.22]} />
+        <meshBasicMaterial color={C.sun} />
+      </mesh>
+      <Label size={0.09} position={[0, 2.06, 0.02]}>
+        STAFF ONLY · HOW THIS STORE WAS BUILT
+      </Label>
+      {build.lines.map(([k, v], i) => (
+        <group key={k} position={[-0.7, 1.82 - i * 0.2, 0.02]}>
+          <Label size={0.06} anchorX="left" color={C.sun}>
+            {k.toUpperCase()}
+          </Label>
+          <Label size={0.052} anchorX="left" position={[0.36, 0, 0]} color="#f5ead6" weight="semi" maxWidth={1.04}>
+            {v}
+          </Label>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+export function Counter({ active, ...props }) {
+  return (
+    <group {...props}>
+      <ReceiptPrinter active={active} position={[0.2, 1.05, 1.15]} rotation={[0, Math.PI / 2 - 0.5, 0]} />
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[1.1, 1, 3.2]} />
         <meshStandardMaterial color={C.teal} />
@@ -472,9 +573,9 @@ export function Counter(props) {
       </group>
       {/* bagged goods */}
       {[
-        [C.tomato, 0.9],
-        [C.sun, 1.2],
-        [C.plum, 1.5],
+        [C.tomato, -0.1],
+        [C.sun, 0.2],
+        [C.plum, 0.5],
       ].map(([c, z], i) => (
         <mesh key={i} position={[0, 1.2, z]}>
           <boxGeometry args={[0.28, 0.26, 0.24]} />
