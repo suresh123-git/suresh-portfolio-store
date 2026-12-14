@@ -274,6 +274,36 @@ export function AisleNav({ active, onGo }) {
   )
 }
 
+// Two round buttons at the screen edges that turn your head toward the left or right shelf.
+// The pressed look follows `motion.look` every frame, so drags and keys light them up too.
+export function LookButtons({ onTurn }) {
+  const box = useRef()
+  useEffect(() => {
+    let raf
+    let last = null
+    const tick = () => {
+      const side = Math.round(motion.look / motion.lookMax)
+      if (side !== last && box.current) {
+        last = side
+        box.current.dataset.side = side
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return (
+    <div className="look" ref={box}>
+      <button className="look-l" onClick={() => onTurn(1)} aria-label="Look at the left shelf">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <button className="look-r" onClick={() => onTurn(-1)} aria-label="Look at the right shelf">
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+  )
+}
+
 // A metro-style route line on the right edge. The marker follows the camera every frame.
 export function RouteMap({ onGo }) {
   const marker = useRef()

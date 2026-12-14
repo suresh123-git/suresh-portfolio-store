@@ -20,8 +20,11 @@ Companion to the classic portfolio at https://sureshlingala.onrender.com.
 
 ## Controls
 
-Scroll, swipe up/down, arrow keys / WASD / space, or the aisle bar at the bottom. Each gesture
-moves exactly one aisle on a timed, eased glide; the route line on the right tracks the cart.
+Every aisle has price tags on both shelves.
+
+- **Walk:** drag up or down with a finger or the mouse. The camera follows the finger, then glides on into the nearest aisle when it lifts; a quick flick moves one aisle. Scroll, ↑ ↓ / W S / space, or the aisle bar at the bottom also walk one aisle per gesture.
+- **Look:** drag sideways, tap the ‹ › buttons at the screen edges, or press ← → / A D to turn toward the left or right shelf.
+
 Click a price tag or photo in 3D, or use the side panel (keyboard and screen-reader friendly).
 
 ## Run

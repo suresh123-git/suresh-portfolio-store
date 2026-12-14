@@ -10,15 +10,13 @@ export const END_Z = -(stops.length - 1) * GAP - 7
 
 export const stopZ = (i) => -i * GAP
 
-// Price tags always live on the right-hand shelf (-1 = +x), clear of the info panel on the left.
-// The aisle's display piece stands on the left, further down.
-export const sideOf = () => -1
-
 // Where the camera parks for each stop: z position and yaw (positive yaw turns left).
+// Aisles have tags on both shelves, so the camera parks facing straight down the aisle and the
+// visitor turns their head (drag sideways, the side buttons or the arrow keys) to read a side.
 export const camStops = stops.map((s, i) => {
   if (s.id === 'entrance') return { z: 7.5, yaw: 0 }
   if (s.checkout) return { z: stopZ(i) + 6.5, yaw: 0.06 }
-  return { z: stopZ(i) + 5, yaw: sideOf(i) * 0.15 }
+  return { z: stopZ(i) + 5, yaw: 0 }
 })
 
 // A tiny seeded random so shelves look the same on every load.
