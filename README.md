@@ -16,7 +16,7 @@ Companion to the classic portfolio at https://sureshlingala.onrender.com.
 | 04 Moonlight | Floating moon and the open-source plugin |
 | 05 Stack | Skills as shelf labels ("4 in stock"), a podium of labelled jars |
 | 06 Reviews | A wall of four colleague recommendations, a spinning 5-star podium |
-| 07 Checkout | POS receipt, "pay with" email / LinkedIn / resume / GitHub |
+| 07 Checkout | POS receipt, "pay with" email / LinkedIn / resume / GitHub. The end wall has clickable Email / LinkedIn / Resume signs, a "Store hours" plaque and a Walk again door back to the entrance |
 
 ## Controls
 
