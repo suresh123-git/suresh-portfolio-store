@@ -68,7 +68,7 @@ export default function App() {
     [walkTo],
   )
 
-  // Auto walk: glide to the next aisle, wait DWELL ms once the cart has stopped, repeat, and
+  // Auto walk: glide to the next aisle, glance right and left during a DWELL ms stop, repeat, and
   // stop at checkout. Starting at checkout goes back to the entrance first.
   const toggleAuto = useCallback(() => {
     if (motion.intro < 1) return
@@ -84,22 +84,44 @@ export default function App() {
     if (!auto || modalOpen) return undefined
     let raf
     let arrived = null
+    let written = null // the last head turn the tour set
+    // Recentre after the swing, unless the visitor has turned the head themselves since.
+    const stopLooking = () => {
+      if (written === null) return
+      if (motion.look === written) {
+        motion.look = 0
+        motion.lookDragging = false
+      }
+      written = null
+    }
     const tick = (t) => {
       const settled = motion.drag === null && Math.abs(motion.p - target.current) < 0.002
       if (!settled) arrived = null
       else if (arrived === null) arrived = t
       else if (t - arrived >= DWELL) {
+        stopLooking()
         if (target.current >= LAST) {
           setAuto(false)
           return
         }
         walkTo(target.current + 1)
         arrived = null
+      } else if (target.current < LAST) {
+        // Glance at both shelves during the stop: right, then left, then back to centre, as
+        // one smooth swing. The clipped sine holds briefly at each shelf.
+        const phase = (t - arrived) / DWELL
+        const swing = Math.max(-1, Math.min(1, 1.4 * Math.sin(2 * Math.PI * phase)))
+        motion.look = -swing * motion.lookMax
+        motion.lookDragging = true // track the swing closely instead of lagging behind it
+        written = motion.look
       }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      stopLooking()
+    }
   }, [auto, modalOpen, walkTo])
 
   // Turn the head one notch toward a side (1 = left, -1 = right): centre, then that shelf.
