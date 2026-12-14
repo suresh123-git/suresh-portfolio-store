@@ -231,7 +231,7 @@ export function Panel({ stop, onItem, onPhoto, onEmail }) {
   )
 }
 
-export function AisleNav({ active, onGo }) {
+export function AisleNav({ active, onGo, auto, onAuto }) {
   const list = useRef()
   const btns = useRef([])
   const [pill, setPill] = useState(null)
@@ -257,6 +257,17 @@ export function AisleNav({ active, onGo }) {
   }, [active])
   return (
     <nav className="nav" aria-label="Aisles">
+      <button
+        type="button"
+        className={`auto${auto ? ' on' : ''}`}
+        onClick={onAuto}
+        aria-pressed={auto}
+        aria-label={auto ? 'Stop auto walk' : 'Auto walk through every aisle'}
+        title={auto ? 'Stop auto walk' : 'Auto walk: 2 s at each aisle'}
+      >
+        <span className="auto-ic" aria-hidden="true" />
+        <span className="auto-l">{auto ? 'Stop' : 'Auto walk'}</span>
+      </button>
       <button type="button" className="arrow" onClick={() => onGo(active - 1)} disabled={active === 0} aria-label="Previous aisle">
         ↑
       </button>

@@ -256,3 +256,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .email-row .pill { border-width: 2px; }
 .email-apps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .email-apps .pill { border-width: 2px; font-size: 14px; padding: 6px 14px; box-shadow: 0 3px 0 var(--ink); }
+
+/* Auto walk toggle at the start of the aisle bar: a play triangle, a pause bar pair when on */
+.auto { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 12px; border-radius: 999px; border: 2px solid var(--ink); background: var(--teal); color: #fff; font: 700 14px var(--display); white-space: nowrap; }
+.auto.on { background: var(--tomato); }
+.auto-ic { width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
+.auto.on .auto-ic { width: 10px; height: 12px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+@media (max-width: 720px) {
+  .auto { width: 38px; padding: 0; justify-content: center; }
+  .auto-l { display: none; }
+  .auto-ic { margin-left: 3px; }
+  .auto.on .auto-ic { margin-left: 0; }
+}
