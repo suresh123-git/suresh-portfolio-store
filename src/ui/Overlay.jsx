@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import { profile, stops } from '../data'
+import { motion } from '../scene/motion'
 
 export function TopBar() {
   return (
@@ -150,10 +151,25 @@ export function Panel({ stop, onItem, onPhoto }) {
           {open ? '–' : '+'}
         </span>
       </button>
-      <div className="panel-body" ref={body} hidden={!open}>
+      <div className="panel-body" ref={body} hidden={!open} key={stop.id}>
         <p className="role">{stop.role}</p>
         <p className="summary">{stop.summary}</p>
-        {stop.items.length > 0 && (
+        {stop.reviews && (
+          <ul className="reviews">
+            {stop.items.map((it) => (
+              <li key={it.tag}>
+                <button type="button" onClick={() => onItem(it)}>
+                  <span className="stars" aria-label="5 out of 5">★★★★★</span>
+                  <span className="theme">{it.price}</span>
+                  <span className="q">“{it.text.split('. ')[0].replace(/\.$/, '')}.”</span>
+                  <b>{it.tag}</b>
+                  <small>{it.role}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!stop.reviews && stop.items.length > 0 && (
           <ul className="picks">
             {stop.items.map((it) => (
               <li key={it.tag}>
@@ -187,15 +203,45 @@ export function Panel({ stop, onItem, onPhoto }) {
 }
 
 export function AisleNav({ active, onGo }) {
+  const list = useRef()
+  const btns = useRef([])
+  const [pill, setPill] = useState(null)
+  useEffect(() => {
+    const place = () => {
+      const b = btns.current[active]
+      if (!b) return
+      // Measure the <li>: the button's own offsetLeft is relative to its (positioned) <li>.
+      const li = b.parentElement
+      setPill({ left: li.offsetLeft, width: li.offsetWidth, color: stops[active].color })
+      b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+    }
+    place()
+    // Web fonts change button widths after first paint, so measure again once they load.
+    document.fonts?.ready.then(place)
+    const ro = new ResizeObserver(place)
+    if (list.current) ro.observe(list.current)
+    window.addEventListener('resize', place)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', place)
+    }
+  }, [active])
   return (
     <nav className="nav" aria-label="Aisles">
       <button type="button" className="arrow" onClick={() => onGo(active - 1)} disabled={active === 0} aria-label="Previous aisle">
         ↑
       </button>
-      <ol>
+      <ol ref={list}>
+        {pill && <li className={`pill-bg t-${pill.color}`} aria-hidden="true" style={{ transform: `translateX(${pill.left}px)`, width: pill.width }} />}
         {stops.map((s, i) => (
           <li key={s.id}>
-            <button type="button" className={`t-${s.color}${i === active ? ' on' : ''}`} onClick={() => onGo(i)} aria-current={i === active ? 'step' : undefined}>
+            <button
+              type="button"
+              ref={(el) => (btns.current[i] = el)}
+              className={`t-${s.color}${i === active ? ' on' : ''}`}
+              onClick={() => onGo(i)}
+              aria-current={i === active ? 'step' : undefined}
+            >
               <span className="n">{s.no}</span>
               <span className="l">{s.label}</span>
             </button>
@@ -206,6 +252,43 @@ export function AisleNav({ active, onGo }) {
         ↓
       </button>
     </nav>
+  )
+}
+
+// A metro-style route line on the right edge. The marker follows the camera every frame.
+export function RouteMap({ onGo }) {
+  const marker = useRef()
+  useEffect(() => {
+    let raf
+    const last = stops.length - 1
+    const tick = () => {
+      if (marker.current) marker.current.style.top = `${(Math.min(Math.max(motion.p, 0), last) / last) * 100}%`
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return (
+    <div className="route" aria-hidden="true">
+      <div className="route-line">
+        {stops.map((s, i) => (
+          <button
+            type="button"
+            tabIndex={-1}
+            key={s.id}
+            className={`route-stop t-${s.color}`}
+            style={{ top: `${(i / (stops.length - 1)) * 100}%` }}
+            onClick={() => onGo(i)}
+            title={s.label}
+          >
+            <span>{s.label}</span>
+          </button>
+        ))}
+        <span className="route-cart" ref={marker}>
+          🛒
+        </span>
+      </div>
+    </div>
   )
 }
 
@@ -236,10 +319,11 @@ function Modal({ onClose, label, children, className = '' }) {
 export function ItemCard({ item, color, onClose }) {
   return (
     <Modal onClose={onClose} label={item.tag} className={`t-${color}`}>
-      <p className="tag-kicker">Price tag</p>
+      <p className="tag-kicker">{item.kicker || 'Price tag'}</p>
       <h2>{item.tag}</h2>
+      {item.role && <p className="item-role">{item.role}</p>}
       <p className="price">{item.price}</p>
-      <p>{item.text}</p>
+      <p>{item.kicker === 'Customer review' ? `“${item.text}”` : item.text}</p>
     </Modal>
   )
 }
@@ -253,16 +337,19 @@ export function PhotoBox({ photo, onClose }) {
   )
 }
 
-export function Loader() {
+export function Loader({ onDone }) {
   const { active, progress } = useProgress()
   const [gone, setGone] = useState(false)
   useEffect(() => {
     if (!active && progress === 100) {
-      const t = setTimeout(() => setGone(true), 400)
+      const t = setTimeout(() => {
+        setGone(true)
+        onDone?.()
+      }, 450)
       return () => clearTimeout(t)
     }
     return undefined
-  }, [active, progress])
+  }, [active, progress, onDone])
   if (gone) return null
   return (
     <div className={`loader${!active && progress === 100 ? ' done' : ''}`} role="status">

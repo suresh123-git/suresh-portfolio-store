@@ -8,16 +8,20 @@ Companion to the classic portfolio at https://sureshlingala.onrender.com.
 
 | Stop | What's there |
 |---|---|
-| 00 Entrance | Welcome arch, reception desk with chai, portrait |
+| Opening | Sliding doors open and the cart rolls in |
+| 00 Entrance | Welcome arch with an LED ticker, reception desk with chai, portrait |
 | 01 Akrivia | Kafka racks and conveyor, price tags for each win (−40% deploys, 100K+/day…) |
 | 02 Coforge | PDF factory printer, AWS crates, the DynamoDB trade-off |
 | 03 AI Lab | Robot agent, runner-up trophy, Demo Day photos |
 | 04 Moonlight | Floating moon and the open-source plugin |
-| 05 Checkout | POS receipt, "pay with" email / LinkedIn / resume / GitHub |
+| 05 Stack | Skills as shelf labels ("4 in stock"), a podium of labelled jars |
+| 06 Reviews | A wall of four colleague recommendations, a spinning 5-star podium |
+| 07 Checkout | POS receipt, "pay with" email / LinkedIn / resume / GitHub |
 
 ## Controls
 
-Scroll, swipe up/down, arrow keys / WASD / space, or the aisle bar at the bottom.
+Scroll, swipe up/down, arrow keys / WASD / space, or the aisle bar at the bottom. Each gesture
+moves exactly one aisle on a timed, eased glide; the route line on the right tracks the cart.
 Click a price tag or photo in 3D, or use the side panel (keyboard and screen-reader friendly).
 
 ## Run

@@ -1,13 +1,13 @@
 import { Grid } from '@react-three/drei'
-import { colors, stops } from '../data'
+import { colors, stops, ticker } from '../data'
 import { CEILING, END_Z, SHELF_X, WALL_X, sideOf, stopZ } from './layout'
 import Shelf from './Shelf'
 import Label from './Label'
-import { Counter, Entrance, KafkaDisplay, MoonDisplay, PhotoWall, PrinterDisplay, RobotDisplay } from './Props'
+import { Counter, Doors, Entrance, JarsDisplay, KafkaDisplay, MoonDisplay, PhotoWall, PrinterDisplay, ReviewWall, RobotDisplay, StarDisplay, Ticker } from './Props'
 
 const C = colors
 const RUN = 12
-const START_Z = 13
+const START_Z = 20
 
 const palettes = {
   teal: [C.teal, '#5cc8bc', C.sun, '#ffffff', C.tomato, '#c9f0ea'],
@@ -16,7 +16,7 @@ const palettes = {
   plum: [C.plum, '#a487f0', '#ebe2ff', C.sun, '#ffffff', '#5b3aa8'],
 }
 
-const props = { kafka: KafkaDisplay, printer: PrinterDisplay, robot: RobotDisplay, moon: MoonDisplay }
+const props = { kafka: KafkaDisplay, printer: PrinterDisplay, robot: RobotDisplay, moon: MoonDisplay, jars: JarsDisplay, star: StarDisplay }
 
 function HangingSign({ z, stop, color }) {
   return (
@@ -116,6 +116,8 @@ export default function Store({ onSelect, onPhoto }) {
     <group>
       <Shell />
       <Entrance />
+      <Doors z={11} />
+      <Ticker text={ticker} position={[0, 4.13, 0.05]} />
       {stops.map((stop, i) => {
         if (stop.id === 'entrance') return null
         const z0 = stopZ(i)
@@ -134,6 +136,9 @@ export default function Store({ onSelect, onPhoto }) {
         return (
           <group key={stop.id}>
             <HangingSign z={z0 - 1.5} stop={stop} color={color} />
+            {stop.reviews ? (
+              <ReviewWall items={stop.items} color={color} onSelect={onSelect} x={tagSideX} flip={tagSideX > 0} zStart={z0 + 3} length={RUN} />
+            ) : (
             <Shelf
               x={tagSideX}
               flip={tagSideX > 0}
@@ -146,6 +151,7 @@ export default function Store({ onSelect, onPhoto }) {
               tags={stop.items}
               onSelect={onSelect}
             />
+            )}
             <Shelf
               x={-tagSideX}
               flip={-tagSideX > 0}

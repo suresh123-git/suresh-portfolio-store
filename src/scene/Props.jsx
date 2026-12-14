@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useCursor, useTexture } from '@react-three/drei'
-import { SRGBColorSpace } from 'three'
+import { Shape, SRGBColorSpace } from 'three'
 import { colors } from '../data'
 import Label from './Label'
+import { easeOutCubic, motion } from './motion'
 
 const C = colors
 
@@ -480,6 +481,269 @@ export function Counter(props) {
           <meshStandardMaterial color={c} />
         </mesh>
       ))}
+    </group>
+  )
+}
+
+// ---------- 05 Stack: labelled jars ----------
+const JARS = [
+  ['Node.js', C.tomato],
+  ['NestJS', C.tomato],
+  ['Kafka', C.teal],
+  ['Redis', C.tomato],
+  ['AWS', C.sun],
+  ['Docker', C.teal],
+  ['LangGraph', C.plum],
+  ['MongoDB', C.teal],
+]
+
+export function JarsDisplay(props) {
+  return (
+    <Podium color={C.teal} w={1.7} d={1.7} label="ALWAYS IN STOCK" {...props}>
+      {JARS.map(([name, col], i) => {
+        const row = Math.floor(i / 4)
+        const x = -0.6 + (i % 4) * 0.4
+        const z = row === 0 ? -0.3 : 0.35
+        const y = row === 0 ? 0.32 : 0
+        return (
+          <group key={name} position={[x, y, z]}>
+            {row === 0 && (
+              <mesh position={[0, -0.16, 0]}>
+                <boxGeometry args={[0.38, 0.32, 0.38]} />
+                <meshStandardMaterial color="#fffaf0" />
+              </mesh>
+            )}
+            <mesh position={[0, 0.2, 0]}>
+              <cylinderGeometry args={[0.15, 0.15, 0.4, 20]} />
+              <meshStandardMaterial color="#fffdf6" transparent opacity={0.85} />
+            </mesh>
+            <mesh position={[0, 0.16, 0]}>
+              <cylinderGeometry args={[0.12, 0.12, 0.28, 16]} />
+              <meshStandardMaterial color={col} />
+            </mesh>
+            <mesh position={[0, 0.43, 0]}>
+              <cylinderGeometry args={[0.16, 0.16, 0.06, 20]} />
+              <meshStandardMaterial color={C.ink} />
+            </mesh>
+            <mesh position={[0, 0.2, 0.152]}>
+              <planeGeometry args={[0.3, 0.12]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+            <Label size={0.05} position={[0, 0.2, 0.155]}>
+              {name}
+            </Label>
+          </group>
+        )
+      })}
+    </Podium>
+  )
+}
+
+// ---------- 06 Reviews: a big star and a review wall ----------
+function starShape(outer = 0.5, inner = 0.22) {
+  const s = new Shape()
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? inner : outer
+    const a = (i / 10) * Math.PI * 2 + Math.PI / 2
+    const x = Math.cos(a) * r
+    const y = Math.sin(a) * r
+    if (i === 0) s.moveTo(x, y)
+    else s.lineTo(x, y)
+  }
+  s.closePath()
+  return s
+}
+
+function Star({ size = 1, color = C.sun, depth = 0.1, ...props }) {
+  const shape = useMemo(() => starShape(0.5 * size, 0.22 * size), [size])
+  return (
+    <mesh {...props}>
+      <extrudeGeometry args={[shape, { depth, bevelEnabled: false }]} />
+      <meshStandardMaterial color={color} />
+    </mesh>
+  )
+}
+
+export function StarDisplay(props) {
+  const star = useRef()
+  useFrame(({ clock }) => {
+    if (!star.current) return
+    star.current.rotation.y = Math.sin(clock.elapsedTime * 0.8) * 0.5
+    star.current.position.y = 1.0 + Math.sin(clock.elapsedTime * 1.4) * 0.05
+  })
+  return (
+    <Podium color={C.plum} w={1.7} d={1.7} label="RATED 5 / 5" {...props}>
+      <group ref={star}>
+        <Star size={1.5} position={[0, 0, -0.08]} />
+      </group>
+      <Label size={0.3} position={[0, 0.25, 0.5]} color={C.ink}>
+        5.0
+      </Label>
+    </Podium>
+  )
+}
+
+function ReviewBoard({ item, color, onSelect, position, rotation }) {
+  const [hover, setHover] = useState(false)
+  useCursor(hover)
+  const excerpt = item.text.split('. ')[0].replace(/\.$/, '') + '.'
+  return (
+    <group
+      position={position}
+      rotation={rotation}
+      scale={hover ? 1.04 : 1}
+      onClick={(e) => {
+        e.stopPropagation()
+        onSelect(item)
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        setHover(true)
+      }}
+      onPointerOut={() => setHover(false)}
+    >
+      <mesh position={[0, 0, -0.03]}>
+        <boxGeometry args={[1.62, 1.42, 0.04]} />
+        <meshStandardMaterial color={C.ink} />
+      </mesh>
+      <mesh>
+        <planeGeometry args={[1.5, 1.3]} />
+        <meshStandardMaterial color={hover ? '#fffbe9' : '#ffffff'} />
+      </mesh>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Star key={i} size={0.14} depth={0.01} position={[-0.6 + i * 0.15, 0.52, 0.005]} />
+      ))}
+      <Label size={0.07} position={[-0.67, 0.37, 0.01]} anchorX="left" color={color} weight="semi">
+        {item.price.toUpperCase()}
+      </Label>
+      <Label size={0.072} position={[0, 0.03, 0.01]} maxWidth={1.3} lineHeight={1.3} textAlign="left" weight="semi">
+        {`"${excerpt}"`}
+      </Label>
+      <Label size={0.085} position={[0, -0.42, 0.01]} color={color}>
+        {item.tag}
+      </Label>
+      <Label size={0.05} position={[0, -0.53, 0.01]} weight="semi" color="#6f5b4e">
+        {item.role}
+      </Label>
+    </group>
+  )
+}
+
+// A cork-coloured wall of reviews, built facing +x like a shelf run; `flip` faces it -x.
+export function ReviewWall({ items, color, onSelect, x, zStart, length, flip }) {
+  return (
+    <group position={flip ? [x, 0, zStart - length] : [x, 0, zStart]} rotation={flip ? [0, Math.PI, 0] : [0, 0, 0]}>
+      <mesh position={[-0.3, 1.4, -length / 2]}>
+        <boxGeometry args={[0.1, 2.8, length]} />
+        <meshStandardMaterial color="#d9b27a" />
+      </mesh>
+      <mesh position={[-0.24, 2.95, -length / 2]}>
+        <boxGeometry args={[0.2, 0.3, length]} />
+        <meshStandardMaterial color={color} />
+      </mesh>
+      <Label size={0.18} color="#ffffff" position={[-0.13, 2.95, -length / 2]} rotation={[0, Math.PI / 2, 0]}>
+        WHAT PEOPLE SAY
+      </Label>
+      {items.map((it, i) => (
+        <ReviewBoard
+          key={it.tag}
+          item={it}
+          color={color}
+          onSelect={onSelect}
+          position={[-0.22, 1.45, flip ? -length + 1.1 + i * 1.75 : -1.1 - i * 1.75]}
+          rotation={[0, Math.PI / 2, 0]}
+        />
+      ))}
+    </group>
+  )
+}
+
+// ---------- Entrance extras: sliding doors and an LED ticker ----------
+export function Doors({ z }) {
+  const left = useRef()
+  const right = useRef()
+  useFrame(() => {
+    const open = easeOutCubic(Math.min(motion.intro / 0.4, 1))
+    if (left.current) left.current.position.x = -0.72 - open * 1.4
+    if (right.current) right.current.position.x = 0.72 + open * 1.4
+  })
+  const glass = (
+    <>
+      <mesh>
+        <boxGeometry args={[1.44, 2.9, 0.05]} />
+        <meshStandardMaterial color="#bfe7e1" transparent opacity={0.35} />
+      </mesh>
+      <mesh position={[0, 0, 0.03]}>
+        <boxGeometry args={[1.44, 0.08, 0.02]} />
+        <meshStandardMaterial color={C.ink} />
+      </mesh>
+    </>
+  )
+  return (
+    <group position={[0, 0, z]}>
+      {/* façade with a door opening */}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 2.85, 2.3, 0]}>
+          <boxGeometry args={[2.7, 4.6, 0.3]} />
+          <meshStandardMaterial color={C.teal} />
+        </mesh>
+      ))}
+      <mesh position={[0, 3.8, 0]}>
+        <boxGeometry args={[3, 1.6, 0.3]} />
+        <meshStandardMaterial color={C.teal} />
+      </mesh>
+      <Label size={0.32} color="#ffffff" position={[0, 3.75, 0.16]}>
+        OPEN 24/7
+      </Label>
+      <Label size={0.13} color={C.sun} position={[0, 3.4, 0.16]} weight="semi">
+        push cart · walk in
+      </Label>
+      <group ref={left} position={[-0.72, 1.45, 0]}>
+        {glass}
+      </group>
+      <group ref={right} position={[0.72, 1.45, 0]}>
+        {glass}
+      </group>
+    </group>
+  )
+}
+
+export function Ticker({ text, width = 5.6, position }) {
+  const ref = useRef()
+  const textW = useRef(14)
+  useFrame((_, dt) => {
+    const t = ref.current
+    if (!t) return
+    const span = textW.current + width
+    let x = t.position.x - dt * 0.9
+    if (x < -width / 2 - textW.current) x += span
+    t.position.x = x
+    t.clipRect = [-width / 2 - x, -0.2, width / 2 - x, 0.2]
+  })
+  return (
+    <group position={position}>
+      <mesh position={[0, 0, -0.03]}>
+        <boxGeometry args={[width + 0.2, 0.42, 0.05]} />
+        <meshStandardMaterial color={C.ink} />
+      </mesh>
+      <mesh position={[0, 0, -0.004]}>
+        <planeGeometry args={[width, 0.32]} />
+        <meshBasicMaterial color="#1f1611" />
+      </mesh>
+      <Label
+        ref={ref}
+        size={0.2}
+        color={C.sun}
+        anchorX="left"
+        position={[width / 2, 0, 0.01]}
+        whiteSpace="nowrap"
+        onSync={(m) => {
+          const b = m.textRenderInfo?.blockBounds
+          if (b) textW.current = b[2] - b[0]
+        }}
+      >
+        {text}
+      </Label>
     </group>
   )
 }

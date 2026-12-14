@@ -24,6 +24,9 @@ export const colors = {
   paper: '#ffffff',
 }
 
+export const ticker =
+  'NOW HIRING? ME.   ·   4+ YEARS OF BACKEND   ·   KAFKA · NESTJS · AWS   ·   LANGGRAPH · MCP · RAG   ·   RUNNER-UP, GOOGLE BUILD WITH AI 2026   ·   FRESH CODE DAILY   ·   '
+
 export const stops = [
   {
     id: 'entrance',
@@ -34,7 +37,7 @@ export const stops = [
     title: "I'm Suresh.",
     role: 'Senior Software Engineer · Backend & Agentic AI',
     summary:
-      'Four aisles, 4+ years of backends that hold up under load and AI agents that think. Scroll, swipe or use the arrow keys to walk. Click anything with a tag.',
+      'Six aisles, 4+ years of backends that hold up under load and AI agents that think. Scroll, swipe or use the arrow keys to walk. Click anything with a tag.',
     items: [
       { tag: 'Experience', price: '4+ yrs', text: 'Cloud-native backends in Node.js, NestJS, Kafka and AWS, and now agentic AI with LangGraph, MCP and RAG.' },
       { tag: 'Now at', price: 'Coforge', text: 'Senior Software Engineer at Coforge, building for Eli Lilly. Before that, nearly four years at Akrivia Automation.' },
@@ -135,8 +138,69 @@ export const stops = [
     install: '/plugin marketplace add suresh123-git/engineering-standards-plugin\n/plugin install moonlight@moonlight',
   },
   {
-    id: 'checkout',
+    id: 'stack',
     no: '05',
+    label: 'Stack',
+    color: 'teal',
+    prop: 'jars',
+    kicker: 'Aisle 05 · Always in stock',
+    title: 'The stack',
+    sign: 'Stack',
+    role: 'What I reach for, by shelf',
+    summary: 'Every tool here has shipped to production with me. Click a shelf label to see what is in stock.',
+    items: [
+      { tag: 'Backend', price: '4 in stock', text: 'Node.js, NestJS, Express.js, TypeScript' },
+      { tag: 'APIs & messaging', price: '5 in stock', text: 'REST, GraphQL, Apache Kafka, RabbitMQ, Azure Service Bus' },
+      { tag: 'Agentic AI', price: '6 in stock', text: 'LangChain, LangGraph, LangSmith, MCP, RAG, vector databases' },
+      { tag: 'AI & voice', price: '3 in stock', text: 'Google Vertex AI, Google Chirp, multilingual agents' },
+      { tag: 'Data & caching', price: '5 in stock', text: 'MongoDB, DynamoDB, Redis, Redshift, BigQuery' },
+      { tag: 'Cloud & DevOps', price: '7 in stock', text: 'AWS Lambda, ECS/Fargate, S3, EC2, CloudFront, GCP, Docker' },
+      { tag: 'Testing', price: '4 in stock', text: 'Jest (90%+ coverage), Prometheus, Grafana, LangSmith' },
+      { tag: 'AI-assisted dev', price: '4 in stock', text: 'Claude Code, Claude Code plugins, Cursor, GitHub Copilot' },
+    ].map((i) => ({ ...i, kicker: 'Shelf label' })),
+  },
+  {
+    id: 'reviews',
+    no: '06',
+    label: 'Reviews',
+    color: 'plum',
+    prop: 'star',
+    kicker: 'Aisle 06 · Customer reviews',
+    title: 'Outside voices',
+    sign: 'Reviews',
+    role: '5 out of 5, from people I have built with',
+    summary: 'Four engineers I have worked with, in their own words.',
+    reviews: true,
+    items: [
+      {
+        tag: 'Raghu Nodagala',
+        price: 'Technical leadership',
+        role: 'Senior Software Engineer, Concentrix',
+        text: 'Working with Suresh on GHC was a great experience. He naturally took ownership of the architecture, made thoughtful technical decisions with confidence, and never hesitated to help the team through challenging problems. His ability to stay calm, think clearly, and deliver under pressure made him someone we could always rely on.',
+      },
+      {
+        tag: 'LavaRaju Koruprolu',
+        price: 'Engineering excellence',
+        role: 'Senior Software Engineer, Innovaptive Global Solutions',
+        text: "Suresh brings a strong sense of engineering discipline to everything he builds. His code is production-ready, thoughtfully tested, performance-conscious, and maintainable. Beyond his technical contributions, he's generous with code reviews and always willing to share knowledge, helping junior engineers grow along the way.",
+      },
+      {
+        tag: 'Dinesh Mathsa',
+        price: 'Innovation & ownership',
+        role: 'Senior Software Engineer, American Airlines',
+        text: 'Suresh played a pivotal role in bringing our Smart Health platform to life. He architected the backend, drove critical inventory and stockout prediction capabilities, and helped deliver a voice assistant supporting seven languages. Even under intense hackathon deadlines, he kept the team aligned and focused. Our national runner-up achievement speaks to the impact of his contributions.',
+      },
+      {
+        tag: 'Rukmesh Pilla',
+        price: 'System architecture',
+        role: 'Senior Software Engineer, Etihad Airways',
+        text: 'Suresh is the person you want tackling your most challenging backend problems. When our monolithic architecture became a deployment bottleneck, he took the lead in transitioning to NestJS microservices and Kafka, significantly improving deployment efficiency. What sets him apart is his ability to anticipate failure scenarios and design systems that are resilient from the ground up.',
+      },
+    ].map((i) => ({ ...i, kicker: 'Customer review' })),
+  },
+  {
+    id: 'checkout',
+    no: '07',
     label: 'Checkout',
     color: 'tomato',
     prop: 'counter',

@@ -145,10 +145,45 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .nav ol { flex: 1; }
   .nav ol button .l { display: none; }
   .nav ol button { padding: 7px 9px; }
-  .nav ol button.on .l { display: inline; }
   .hint { bottom: auto; top: 84px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- transitions ---------- */
+.panel-body { animation: panelIn .55s cubic-bezier(.2, .8, .2, 1); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(14px); } }
+.panel-toggle .panel-head, .panel-toggle .no { transition: transform .3s ease; }
+.panel { transition: box-shadow .5s ease; }
+.panel-toggle { transition: background .5s ease; }
+
+/* gliding highlight in the aisle bar */
+.nav ol { position: relative; }
+.nav ol .pill-bg { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--c); transition: transform .55s cubic-bezier(.3, .9, .3, 1), width .55s cubic-bezier(.3, .9, .3, 1), background .55s ease; pointer-events: none; }
+.nav ol li { position: relative; }
+.nav ol button.on { background: transparent; }
+
+/* ---------- route map ---------- */
+.route { position: fixed; z-index: 9; right: 22px; top: 50%; transform: translateY(-50%); height: min(52vh, 420px); width: 26px; }
+.route-line { position: relative; height: 100%; width: 6px; margin: 0 auto; border-radius: 3px; background: linear-gradient(var(--sun), var(--teal) 25%, var(--sun-deep) 40%, var(--tomato) 55%, var(--plum) 70%, var(--teal) 82%, var(--plum) 92%, var(--tomato)); box-shadow: 0 0 0 2px var(--ink); }
+.route-stop { position: absolute; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); padding: 0; }
+.route-stop span { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); background: var(--ink); color: var(--cream); font: 600 12px var(--body); padding: 2px 8px; border-radius: 999px; white-space: nowrap; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.route-stop:hover span { opacity: 1; }
+.route-cart { position: absolute; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; background: var(--sun); border: 3px solid var(--ink); border-radius: 50%; font-size: 14px; box-shadow: 0 3px 0 var(--ink); pointer-events: none; }
+
+/* ---------- reviews in the panel ---------- */
+.reviews { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+.reviews button { width: 100%; text-align: left; display: grid; gap: 3px; background: var(--cream); border: 2px solid var(--ink); border-radius: 16px; padding: 10px 12px; transition: transform .15s ease, background .15s ease; }
+.reviews button:hover { background: var(--c-soft); transform: translateX(3px); }
+.reviews .stars { color: var(--sun-deep); letter-spacing: 2px; font-size: 13px; }
+.reviews .theme { font: 700 11px var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--c-ink); }
+.reviews .q { font-size: 14px; }
+.reviews b { font: 700 15px var(--display); }
+.reviews small { font-size: 12px; color: var(--muted); }
+.item-role { color: var(--muted); font-size: 14px; margin-top: 2px !important; }
+
+@media (max-width: 720px) {
+  .route { display: none; }
 }
