@@ -9,7 +9,7 @@ const C_ACCENT = [colors.sun, colors.tomato, colors.teal, colors.plum]
 const HEIGHT = 2.35
 
 const SLOT_GAP = 1.45
-const SLOT_W = 0.44
+const SLOT_W = 0.72
 export const slotZ = (k) => -0.45 - k * SLOT_GAP
 
 function stock(length, seed, palette, brandBoard, brandCount) {
@@ -88,14 +88,14 @@ function BrandBox({ name, accent, position }) {
   return (
     <group position={position}>
       <mesh>
-        <boxGeometry args={[0.42, 0.34, SLOT_W - 0.02]} />
+        <boxGeometry args={[0.42, 0.37, SLOT_W - 0.02]} />
         <meshStandardMaterial color="#ffffff" />
       </mesh>
-      <mesh position={[0, 0.13, 0]}>
+      <mesh position={[0, 0.145, 0]}>
         <boxGeometry args={[0.425, 0.08, SLOT_W - 0.015]} />
         <meshStandardMaterial color={accent} />
       </mesh>
-      <Label size={0.062} position={[0.212, -0.03, 0]} rotation={[0, Math.PI / 2, 0]} maxWidth={0.4} textAlign="center">
+      <Label size={0.095} position={[0.212, -0.035, 0]} rotation={[0, Math.PI / 2, 0]} maxWidth={0.66} textAlign="center" lineHeight={1}>
         {name}
       </Label>
     </group>
@@ -147,14 +147,16 @@ export default function Shelf({ x, zStart, length, color, palette, seed, flip = 
         </Label>
       )}
 
-      <Instances limit={boxes.length} range={boxes.length}>
+      {/* Never cull: the batch's bounds sit at the shelf's origin, so turning the head toward
+          the shelf would otherwise hide every product on it. */}
+      <Instances limit={boxes.length} range={boxes.length} frustumCulled={false}>
         <boxGeometry />
         <meshStandardMaterial roughness={0.6} />
         {boxes.map((b, i) => (
           <Instance key={i} position={b.p} scale={b.s} color={b.color} />
         ))}
       </Instances>
-      <Instances limit={cans.length} range={cans.length}>
+      <Instances limit={cans.length} range={cans.length} frustumCulled={false}>
         <cylinderGeometry args={[1, 1, 1, 12]} />
         <meshStandardMaterial roughness={0.4} />
         {cans.map((c, i) => (
@@ -167,7 +169,7 @@ export default function Shelf({ x, zStart, length, color, palette, seed, flip = 
           key={b}
           name={b}
           accent={k % 2 ? color : C_ACCENT[k % C_ACCENT.length]}
-          position={[SHELF_DEPTH / 2 - 0.24, BOARDS[brandBoard] + 0.19, slotZ(k) - SLOT_W / 2]}
+          position={[SHELF_DEPTH / 2 - 0.24, BOARDS[brandBoard] + 0.205, slotZ(k) - SLOT_W / 2]}
         />
       ))}
       {tags.map((t, i) => {

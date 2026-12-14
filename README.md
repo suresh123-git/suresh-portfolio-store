@@ -26,6 +26,7 @@ Every aisle has price tags on both shelves.
 - **Look:** drag sideways, tap the ‹ › buttons at the screen edges, or press ← → / A D to turn toward the left or right shelf.
 
 Click a price tag or photo in 3D, or use the side panel (keyboard and screen-reader friendly).
+The moon / sun button in the top bar switches to a night-shift dark mode; the choice is remembered.
 
 ## Run
 

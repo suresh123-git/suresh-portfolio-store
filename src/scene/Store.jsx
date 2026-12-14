@@ -16,6 +16,12 @@ const palettes = {
   plum: [C.plum, '#a487f0', '#ebe2ff', C.sun, '#ffffff', '#5b3aa8'],
 }
 
+// The building itself changes with the theme; shelves, products and signs keep their colours.
+export const sceneColors = {
+  light: { sky: '#fdf6e3', floor: '#f7efdc', cell: '#e2d0a8', section: '#cfb47e', wallL: '#f6e6c4', wallR: '#f3e1bc', ceiling: '#fffaee', panel: '#ffffff', ambient: 0.95, hemi: ['#fffaf0', '#e8d9b8', 0.7], sun: 1.1, fill: 0.5 },
+  dark: { sky: '#151017', floor: '#231b22', cell: '#3a2e37', section: '#5a4652', wallL: '#2c2229', wallR: '#2a2027', ceiling: '#1c161b', panel: '#fff1c9', ambient: 0.62, hemi: ['#ffe9c2', '#2a1f2a', 0.55], sun: 0.75, fill: 0.35 },
+}
+
 const props = { kafka: KafkaDisplay, printer: PrinterDisplay, robot: RobotDisplay, moon: MoonDisplay, jars: JarsDisplay, star: StarDisplay }
 
 function HangingSign({ z, stop, color }) {
@@ -52,7 +58,7 @@ function HangingSign({ z, stop, color }) {
   )
 }
 
-function Shell() {
+function Shell({ sc }) {
   const length = START_Z - END_Z
   const midZ = (START_Z + END_Z) / 2
   const lights = []
@@ -61,17 +67,17 @@ function Shell() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, midZ]}>
         <planeGeometry args={[WALL_X * 2, length]} />
-        <meshBasicMaterial color="#f7efdc" />
+        <meshBasicMaterial color={sc.floor} />
       </mesh>
       <Grid
         position={[0, 0.002, midZ]}
         args={[WALL_X * 2, length]}
         cellSize={0.6}
         cellThickness={0.6}
-        cellColor="#e2d0a8"
+        cellColor={sc.cell}
         sectionSize={2.4}
         sectionThickness={1}
-        sectionColor="#cfb47e"
+        sectionColor={sc.section}
         fadeDistance={45}
         fadeStrength={1.2}
         followCamera={false}
@@ -79,23 +85,23 @@ function Shell() {
       {[-WALL_X, WALL_X].map((x) => (
         <mesh key={x} position={[x, CEILING / 2, midZ]} rotation={[0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
           <planeGeometry args={[length, CEILING]} />
-          <meshBasicMaterial color={x < 0 ? '#f6e6c4' : '#f3e1bc'} />
+          <meshBasicMaterial color={x < 0 ? sc.wallL : sc.wallR} />
         </mesh>
       ))}
       <mesh position={[0, CEILING, midZ]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[WALL_X * 2, length]} />
-        <meshBasicMaterial color="#fffaee" />
+        <meshBasicMaterial color={sc.ceiling} />
       </mesh>
       {lights.map((z) => (
         <mesh key={z} position={[0, CEILING - 0.02, z]} rotation={[Math.PI / 2, 0, 0]}>
           <planeGeometry args={[1.4, 0.35]} />
-          <meshBasicMaterial color="#ffffff" />
+          <meshBasicMaterial color={sc.panel} />
         </mesh>
       ))}
       {/* back wall behind the entrance and the end wall */}
       <mesh position={[0, CEILING / 2, START_Z]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[WALL_X * 2, CEILING]} />
-        <meshBasicMaterial color="#f6e6c4" />
+        <meshBasicMaterial color={sc.wallL} />
       </mesh>
       <mesh position={[0, CEILING / 2, END_Z]}>
         <planeGeometry args={[WALL_X * 2, CEILING]} />
@@ -111,10 +117,10 @@ function Shell() {
   )
 }
 
-export default function Store({ onSelect, onPhoto, active }) {
+export default function Store({ onSelect, onPhoto, active, dark = false }) {
   return (
     <group>
-      <Shell />
+      <Shell sc={dark ? sceneColors.dark : sceneColors.light} />
       <Entrance />
       <Doors z={11} />
       <BuildBoard onSelect={onSelect} />
@@ -132,11 +138,11 @@ export default function Store({ onSelect, onPhoto, active }) {
           )
         }
         const Prop = props[stop.prop]
-        // Split the tags across both shelves: the first half on the right, the rest on the left.
+        // Split the tags and the 16 labelled skills across both shelves: right gets the first half.
         const half = Math.ceil(stop.items.length / 2)
         const sides = [
-          { x: SHELF_X, items: stop.items.slice(0, half), seed: i * 7 + 1, brands: stop.brands || [] },
-          { x: -SHELF_X, items: stop.items.slice(half), seed: i * 7 + 4, brands: stop.brands ? [...stop.brands.slice(4), ...stop.brands.slice(0, 4)] : [] },
+          { x: SHELF_X, items: stop.items.slice(0, half), seed: i * 7 + 1, brands: (stop.brands || []).slice(0, 8) },
+          { x: -SHELF_X, items: stop.items.slice(half), seed: i * 7 + 4, brands: (stop.brands || []).slice(8, 16) },
         ]
         return (
           <group key={stop.id}>

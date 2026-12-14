@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Preload } from '@react-three/drei'
 import { stops } from './data'
-import Store from './scene/Store'
+import Store, { sceneColors } from './scene/Store'
 import { Cart, INTRO_Z, Rig } from './scene/Rig'
 import { motion } from './scene/motion'
 import { AisleNav, ItemCard, Loader, LookButtons, Panel, PhotoBox, RouteMap, TopBar } from './ui/Overlay'
@@ -30,6 +30,23 @@ export default function App() {
   const [item, setItem] = useState(null)
   const [photo, setPhoto] = useState(null)
   const [webgl] = useState(hasWebGL)
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('store-theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('store-theme', theme)
+    } catch {
+      // private mode: the choice just isn't remembered
+    }
+  }, [theme])
+  const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), [])
+  const sc = sceneColors[theme]
   const modalOpen = !!(item || photo)
 
   const go = useCallback((i) => {
@@ -206,7 +223,7 @@ export default function App() {
   if (!webgl) {
     return (
       <div className="fallback">
-        <TopBar />
+        <TopBar theme={theme} onTheme={toggleTheme} />
         <div className="fallback-card">
           <h1>This tour needs 3D graphics</h1>
           <p>Your browser can't run WebGL, so the walk-through won't load here. The classic portfolio has everything in a fast, scrollable page.</p>
@@ -219,21 +236,21 @@ export default function App() {
     <>
       <div className="stage" aria-hidden="true" ref={stageRef}>
         <Canvas flat camera={{ fov: 58, near: 0.1, far: 120, position: [0, 1.6, INTRO_Z] }} dpr={[1, coarse ? 1.5 : 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-          <color attach="background" args={['#fdf6e3']} />
-          <fog attach="fog" args={['#fdf6e3', 18, 46]} />
-          <ambientLight intensity={0.95} />
-          <hemisphereLight args={['#fffaf0', '#e8d9b8', 0.7]} />
-          <directionalLight position={[4, 10, 6]} intensity={1.1} />
-          <directionalLight position={[-5, 8, -30]} intensity={0.5} />
+          <color attach="background" args={[sc.sky]} />
+          <fog attach="fog" args={[sc.sky, 18, 46]} />
+          <ambientLight intensity={sc.ambient} />
+          <hemisphereLight args={sc.hemi} />
+          <directionalLight position={[4, 10, 6]} intensity={sc.sun} />
+          <directionalLight position={[-5, 8, -30]} intensity={sc.fill} />
           <Suspense fallback={null}>
-            <Store onSelect={setItem} onPhoto={setPhoto} active={stop} />
+            <Store onSelect={setItem} onPhoto={setPhoto} active={stop} dark={theme === 'dark'} />
             <Preload all />
           </Suspense>
           <Rig target={target} onStop={setStop} reduced={reducedMotion} ready={ready} />
           <Cart />
         </Canvas>
       </div>
-      <TopBar />
+      <TopBar theme={theme} onTheme={toggleTheme} />
       <Panel stop={stops[stop]} onItem={setItem} onPhoto={setPhoto} />
       <AisleNav active={stop} onGo={go} />
       <RouteMap onGo={go} />

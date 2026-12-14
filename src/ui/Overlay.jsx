@@ -3,7 +3,7 @@ import { useProgress } from '@react-three/drei'
 import { build, profile, stops } from '../data'
 import { motion } from '../scene/motion'
 
-export function TopBar() {
+export function TopBar({ theme, onTheme }) {
   return (
     <header className="top">
       <a className="brand" href="#" aria-label="Suresh's Server Floor">
@@ -15,11 +15,21 @@ export function TopBar() {
       </a>
       <nav className="top-links" aria-label="Links">
         <a className="pill ghost" href={profile.portfolio} target="_blank" rel="noreferrer">
-          Classic site ↗
+          Classic<span className="short-hide">site</span> ↗
         </a>
         <a className="pill" href={profile.resume} download={profile.resumeFile} target="_blank" rel="noreferrer">
           Resume ↓
         </a>
+        {onTheme && (
+          <button
+            className="pill theme-btn"
+            onClick={onTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+          </button>
+        )}
       </nav>
     </header>
   )
