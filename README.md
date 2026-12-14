@@ -23,6 +23,7 @@ Companion to the classic portfolio at https://sureshlingala.onrender.com.
 Every aisle has price tags on both shelves.
 
 - **Walk:** drag up or down with a finger or the mouse. The camera follows the finger, then glides on into the nearest aisle when it lifts; a quick flick moves one aisle. Scroll, ↑ ↓ / W S / space, or the aisle bar at the bottom also walk one aisle per gesture.
+- **Auto walk:** the play button at the start of the aisle bar tours every aisle, stopping 2 s at each, and ends at checkout. Any manual move stops it; an open card pauses it.
 - **Look:** drag sideways, tap the ‹ › buttons at the screen edges, or press ← → / A D to turn toward the left or right shelf.
 
 Click a price tag or photo in 3D, or use the side panel (keyboard and screen-reader friendly).
