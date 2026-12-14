@@ -18,6 +18,28 @@
   color-scheme: light;
 }
 
+/* Night shift: the store after closing. Text and outlines turn cream; anything sitting on a
+   bright yellow fill keeps dark text. */
+:root[data-theme='dark'] {
+  --ink: #f4e7cf;
+  --muted: #bfae98;
+  --cream: #1b151a;
+  --cream-deep: #241c22;
+  --paper: #2a2128;
+  --teal-soft: #163834;
+  --tomato-soft: #3d221b;
+  --plum-soft: #2d2442;
+  color-scheme: dark;
+}
+:root[data-theme='dark'] .t-sun { --c-soft: #3a2f16; }
+:root[data-theme='dark'] .t-teal { --c-ink: #3fc7b9; }
+:root[data-theme='dark'] .t-tomato { --c-ink: #ff7a5c; }
+:root[data-theme='dark'] .t-plum { --c-ink: #a98af0; }
+:root[data-theme='dark'] :is(.logo, .arrow, .route-cart, .look button[class]) { color: #2b1d16; }
+:root[data-theme='dark'] .look:not([data-side='1']) .look-l, :root[data-theme='dark'] .look:not([data-side='-1']) .look-r { color: var(--ink); }
+:root[data-theme='dark'] .nav ol button.t-sun.on, :root[data-theme='dark'] .nav ol button.t-sun.on .n, :root[data-theme='dark'] .install-bar button { color: #2b1d16; }
+:root[data-theme='dark'] .nav ol button.on, :root[data-theme='dark'] .nav ol button.on .n { color: #fff; }
+
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.55 var(--body); overflow: hidden; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
@@ -44,6 +66,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top-links { display: flex; gap: 10px; }
 .pill { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font: 700 15px var(--display); padding: 8px 16px; border-radius: 999px; border: 3px solid var(--ink); background: var(--tomato); color: #fff; box-shadow: 0 4px 0 var(--ink); transition: transform .15s ease, box-shadow .15s ease; }
 .pill.ghost { background: var(--paper); color: var(--ink); }
+.theme-btn { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 18px; background: var(--paper); color: var(--ink); }
 .pill:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
 .pill:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
 
@@ -136,7 +159,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 720px) {
-  .brand-text small, .top-links .ghost { display: none; }
+  .brand-text, .short-hide { display: none; }
+  .brand { padding: 4px; }
+  .top-links { gap: 7px; }
+  .theme-btn { width: 40px; height: 40px; font-size: 16px; }
   .brand { padding-right: 12px; }
   .brand-text b { font-size: 15px; }
   .pill { padding: 7px 13px; font-size: 14px; }

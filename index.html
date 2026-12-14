@@ -16,6 +16,11 @@
     <meta name="twitter:title" content="Suresh's Server Floor" />
     <meta name="twitter:image" content="https://suresh-portfolio-store.onrender.com/og.jpg" />
     <meta name="theme-color" content="#fdf6e3" />
+    <script>
+      try {
+        if (localStorage.getItem('store-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch (e) {}
+    </script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
