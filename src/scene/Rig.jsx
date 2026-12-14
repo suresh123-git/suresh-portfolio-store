@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { colors } from '../data'
 import { camStops } from './layout'
-import { easeInOutCubic, motion } from './motion'
+import { easeInOutCubic, easeOutCubic, hermite, motion } from './motion'
 
 const C = colors
 const EYE = 1.6
@@ -28,8 +28,8 @@ export const INTRO_Z = 17.5
 const finePointer = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
 // Glides the camera between stops on a timed, eased path. `target.current` is the stop to reach.
-// While a finger drags (`motion.drag`), the camera follows it directly; on release the glide
-// carries the finger's speed into the nearest stop. The head turns separately (`motion.look`).
+// While a finger drags (`motion.drag`), the cart leans toward the next stop; on release it
+// walks there on the same timed glide as a scroll, starting at the speed it already had. The head turns separately (`motion.look`).
 export function Rig({ target, onStop, reduced, ready }) {
   const { camera, pointer, size, clock } = useThree()
   // Portrait phones see a narrow slice, so widen the lens and turn further to face a shelf.
@@ -40,9 +40,10 @@ export function Rig({ target, onStop, reduced, ready }) {
     camera.updateProjectionMatrix()
   }
   motion.lookMax = narrow ? 0.7 : 0.5
-  const travel = useRef({ from: 0, to: 0, t0: 0, dur: 1, ease: easeInOutCubic })
+  const travel = useRef({ from: 0, to: 0, t0: 0, dur: 1, ease: easeInOutCubic, v: 0, dragged: false })
   const p = useRef(0)
   const seq = useRef(0)
+  const vel = useRef(0) // the cart's speed along the route, in stops per second
   const look = useRef({ yaw: 0, pitch: 0, head: 0 })
   const lastStop = useRef(-1)
   const phase = useRef(0)
@@ -55,38 +56,43 @@ export function Rig({ target, onStop, reduced, ready }) {
     const prev = p.current
 
     if (motion.drag !== null) {
-      // Follow the finger closely, with just enough smoothing to hide touch jitter.
-      p.current += (motion.drag - p.current) * (1 - Math.exp(-d * 22))
+      // The finger only leans the cart a little; follow it with light smoothing.
+      p.current += (motion.drag - p.current) * (1 - Math.exp(-d * 14))
       tr.from = tr.to = p.current
       tr.t0 = now
       tr.dur = 0.01
+      tr.dragged = true
     } else {
       if (target.current !== tr.to || motion.seq !== seq.current) {
         seq.current = motion.seq
         const dist = target.current - p.current
-        const v = motion.release
-        motion.release = 0
         tr.from = p.current
         tr.to = target.current
         tr.t0 = now
+        tr.v = 0
+        tr.ease = easeInOutCubic
         if (reduced) {
           tr.ease = easeOutCubic
           tr.dur = 0.35
-        } else if (Math.abs(v) > 0.05 && Math.sign(v) === Math.sign(dist)) {
-          // Leaving a drag: start at the finger's speed, then settle (ease-out starts at 3x).
-          tr.ease = easeOutCubic
-          tr.dur = Math.min(Math.max((3 * Math.abs(dist)) / Math.abs(v), 0.35), 1.6)
-        } else if (Math.abs(dist) < 0.6) {
-          tr.ease = easeInOutCubic
-          tr.dur = 0.45 + Math.abs(dist) * 0.8
+        } else if (Math.abs(dist) < 0.5) {
+          tr.dur = 0.5 + Math.abs(dist) * 1.2
         } else {
-          tr.ease = easeInOutCubic
           tr.dur = Math.min(1.25 + Math.abs(dist) * 0.55, 3.4)
         }
+        // Coming off a drag: carry the cart's current speed into the glide (never backwards,
+        // never so fast it overshoots), so there is no jolt when the finger lifts.
+        if (tr.dragged && !reduced && Math.abs(dist) > 1e-3) {
+          const v = (vel.current * tr.dur) / dist
+          tr.v = Math.min(Math.max(v, 0), 2.5)
+          tr.ease = null
+        }
+        tr.dragged = false
       }
       const k = Math.min((now - tr.t0) / tr.dur, 1)
-      p.current = tr.from + (tr.to - tr.from) * tr.ease(k)
+      const e = tr.ease ? tr.ease(k) : hermite(k, tr.v)
+      p.current = tr.from + (tr.to - tr.from) * e
     }
+    vel.current += ((p.current - prev) / Math.max(d, 1e-4) - vel.current) * Math.min(d * 20, 1)
     motion.p = p.current
     const speed = Math.abs(p.current - prev) / Math.max(d, 1e-4)
 

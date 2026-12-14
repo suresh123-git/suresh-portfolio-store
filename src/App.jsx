@@ -86,7 +86,10 @@ export default function App() {
     // gliding on into the nearest aisle when it lifts; sideways turns the head toward a shelf.
     const stage = stageRef.current
     let g = null
-    const perStop = () => Math.min(window.innerHeight * 0.5, 420) // px of drag per aisle
+    const perStop = () => Math.min(window.innerHeight * 0.6, 480) // px of drag per aisle
+    // While the finger is down the cart only leans toward the next aisle (at most this far);
+    // the walk itself is the same timed, eased glide as on desktop.
+    const LEAN = 0.3
     const perTurn = () => Math.min(window.innerWidth * 0.7, 520) // px of drag per full side look
     const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi)
     const onDown = (e) => {
@@ -123,8 +126,10 @@ export default function App() {
       g.pts.push({ t: e.timeStamp, x: e.clientX, y: e.clientY })
       if (g.pts.length > 8) g.pts.shift()
       if (g.axis === 'y') {
-        // Finger up = walk forward, like pushing the floor behind you.
-        motion.drag = clamp(g.p0 - dy / perStop(), 0, LAST)
+        // Finger up = walk forward, like pushing the floor behind you. The lean eases off
+        // smoothly (tanh), so a long drag never yanks the camera.
+        g.raw = -dy / perStop()
+        motion.drag = clamp(g.p0 + LEAN * Math.tanh(g.raw / LEAN), 0, LAST)
       } else {
         const m = motion.lookMax
         // Finger right pulls the view right, which turns you left.
@@ -139,14 +144,13 @@ export default function App() {
       const vx = first ? (e.clientX - first.x) / span : 0 // px per ms
       const vy = first ? (e.clientY - first.y) / span : 0
       if (g.axis === 'y' && motion.drag !== null) {
-        const v = (-vy * 1000) / perStop() // aisles per second
+        const v = (-vy * 1000) / perStop() // finger speed, in aisles per second
+        const raw = g.raw || 0
         const from = Math.round(g.p0)
-        // Coast a little in the flick's direction, but never more than one aisle past the finger.
-        let dest = Math.round(motion.drag + clamp(v * 0.3, -0.6, 0.6))
-        if (Math.abs(v) > 0.8 && dest === from) dest = from + Math.sign(v)
-        dest = clamp(dest, 0, LAST)
-        motion.release = v
-        target.current = dest
+        // One swipe = one aisle, like a scroll on desktop: a long enough drag or a quick flick
+        // walks on; a small nudge glides back.
+        const dir = Math.abs(raw) > 0.12 ? Math.sign(raw) : Math.abs(v) > 0.6 ? Math.sign(v) : 0
+        target.current = clamp(from + dir, 0, LAST)
         motion.drag = null
         motion.seq++
       } else if (g.axis === 'x') {
@@ -214,7 +218,7 @@ export default function App() {
   return (
     <>
       <div className="stage" aria-hidden="true" ref={stageRef}>
-        <Canvas flat camera={{ fov: 58, near: 0.1, far: 120, position: [0, 1.6, INTRO_Z] }} dpr={[1, 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+        <Canvas flat camera={{ fov: 58, near: 0.1, far: 120, position: [0, 1.6, INTRO_Z] }} dpr={[1, coarse ? 1.5 : 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }}>
           <color attach="background" args={['#fdf6e3']} />
           <fog attach="fog" args={['#fdf6e3', 18, 46]} />
           <ambientLight intensity={0.95} />
