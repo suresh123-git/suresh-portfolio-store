@@ -8,6 +8,7 @@ import { motion } from './scene/motion'
 import { AisleNav, EmailCard, emailMe, ItemCard, Loader, LookButtons, Panel, PhotoBox, RouteMap, TopBar } from './ui/Overlay'
 
 const LAST = stops.length - 1
+const DWELL = 2000 // Auto walk waits this long at each aisle
 const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -51,16 +52,60 @@ export default function App() {
   const openEmail = useCallback(() => emailMe(() => setEmailOpen(true)), [])
   const modalOpen = !!(item || photo || emailOpen)
 
-  const go = useCallback((i) => {
+  // Walk to a stop. `go` is a visitor's own move, so it also stops Auto walk.
+  const walkTo = useCallback((i) => {
     if (motion.intro < 1) return
     target.current = Math.min(Math.max(i, 0), LAST)
     motion.look = 0
     setMoved(true)
   }, [])
+  const [auto, setAuto] = useState(false)
+  const go = useCallback(
+    (i) => {
+      setAuto(false)
+      walkTo(i)
+    },
+    [walkTo],
+  )
+
+  // Auto walk: glide to the next aisle, wait DWELL ms once the cart has stopped, repeat, and
+  // stop at checkout. Starting at checkout goes back to the entrance first.
+  const toggleAuto = useCallback(() => {
+    if (motion.intro < 1) return
+    if (auto) {
+      setAuto(false)
+      return
+    }
+    walkTo(target.current >= LAST ? 0 : target.current + 1)
+    setAuto(true)
+  }, [auto, walkTo])
+  useEffect(() => {
+    // An open card pauses the tour; the wait starts over when it closes.
+    if (!auto || modalOpen) return undefined
+    let raf
+    let arrived = null
+    const tick = (t) => {
+      const settled = motion.drag === null && Math.abs(motion.p - target.current) < 0.002
+      if (!settled) arrived = null
+      else if (arrived === null) arrived = t
+      else if (t - arrived >= DWELL) {
+        if (target.current >= LAST) {
+          setAuto(false)
+          return
+        }
+        walkTo(target.current + 1)
+        arrived = null
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [auto, modalOpen, walkTo])
 
   // Turn the head one notch toward a side (1 = left, -1 = right): centre, then that shelf.
   const turn = useCallback((dir) => {
     if (motion.intro < 1) return
+    setAuto(false)
     const m = motion.lookMax
     const now = Math.round(motion.look / m)
     motion.look = Math.min(Math.max(now + dir, -1), 1) * m
@@ -133,6 +178,7 @@ export default function App() {
         g.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y'
         g.x = e.clientX
         g.y = e.clientY
+        setAuto(false)
         if (g.axis === 'y') {
           motion.look = 0
           g.p0 = motion.p
@@ -254,7 +300,7 @@ export default function App() {
       </div>
       <TopBar theme={theme} onTheme={toggleTheme} />
       <Panel stop={stops[stop]} onItem={setItem} onPhoto={setPhoto} onEmail={openEmail} />
-      <AisleNav active={stop} onGo={go} />
+      <AisleNav active={stop} onGo={go} auto={auto} onAuto={toggleAuto} />
       <RouteMap onGo={go} />
       {ready && <LookButtons onTurn={turn} />}
       {ready && !moved && stop === 0 && (
