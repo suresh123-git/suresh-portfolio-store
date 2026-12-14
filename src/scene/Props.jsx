@@ -526,10 +526,11 @@ export function BuildBoard({ onSelect }) {
   )
 }
 
-export function Counter({ active, ...props }) {
+// `printerYaw` aims the receipt at the checkout camera, whichever way the counter is turned.
+export function Counter({ active, printerYaw = Math.PI / 2 - 0.5, ...props }) {
   return (
     <group {...props}>
-      <ReceiptPrinter active={active} position={[0.2, 1.05, 1.15]} rotation={[0, Math.PI / 2 - 0.5, 0]} />
+      <ReceiptPrinter active={active} position={[0.2, 1.05, 1.15]} rotation={[0, printerYaw, 0]} />
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[1.1, 1, 3.2]} />
         <meshStandardMaterial color={C.teal} />

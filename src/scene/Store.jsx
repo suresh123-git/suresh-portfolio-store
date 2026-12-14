@@ -2,6 +2,7 @@ import { Grid } from '@react-three/drei'
 import { colors, stops, ticker } from '../data'
 import { CEILING, END_Z, SHELF_X, WALL_X, stopZ } from './layout'
 import Shelf from './Shelf'
+import EndWall from './EndWall'
 import Label from './Label'
 import { BuildBoard, Counter, Doors, Entrance, JarsDisplay, KafkaDisplay, MoonDisplay, PhotoWall, PrinterDisplay, ReviewWall, RobotDisplay, StarDisplay, Ticker } from './Props'
 
@@ -98,29 +99,20 @@ function Shell({ sc }) {
           <meshBasicMaterial color={sc.panel} />
         </mesh>
       ))}
-      {/* back wall behind the entrance and the end wall */}
+      {/* back wall behind the entrance (the end wall has its own component) */}
       <mesh position={[0, CEILING / 2, START_Z]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[WALL_X * 2, CEILING]} />
         <meshBasicMaterial color={sc.wallL} />
       </mesh>
-      <mesh position={[0, CEILING / 2, END_Z]}>
-        <planeGeometry args={[WALL_X * 2, CEILING]} />
-        <meshBasicMaterial color={C.sun} />
-      </mesh>
-      <Label size={0.42} position={[0, 3.35, END_Z + 0.02]}>
-        Thanks for walking the floor!
-      </Label>
-      <Label size={0.18} position={[0, 2.9, END_Z + 0.02]} weight="semi">
-        Lingala Suresh · backend & agentic AI · Hyderabad
-      </Label>
     </group>
   )
 }
 
-export default function Store({ onSelect, onPhoto, active, dark = false }) {
+export default function Store({ onSelect, onPhoto, onRestart, active, dark = false }) {
   return (
     <group>
       <Shell sc={dark ? sceneColors.dark : sceneColors.light} />
+      <EndWall onRestart={onRestart} />
       <Entrance />
       <Doors z={11} />
       <BuildBoard onSelect={onSelect} />
@@ -132,8 +124,9 @@ export default function Store({ onSelect, onPhoto, active, dark = false }) {
         if (stop.checkout) {
           return (
             <group key={stop.id}>
-              <HangingSign z={z0 + 0.5} stop={stop} color={color} />
-              <Counter position={[-1.7, 0, z0 - 1]} active={active === i} />
+              <HangingSign z={z0 - 1.5} stop={stop} color={color} />
+              {/* On the right, clear of the info panel, facing into the aisle */}
+              <Counter position={[2.4, 0, z0 - 1]} rotation={[0, Math.PI, 0]} printerYaw={-0.37 - Math.PI} active={active === i} />
             </group>
           )
         }

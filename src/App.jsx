@@ -243,7 +243,7 @@ export default function App() {
           <directionalLight position={[4, 10, 6]} intensity={sc.sun} />
           <directionalLight position={[-5, 8, -30]} intensity={sc.fill} />
           <Suspense fallback={null}>
-            <Store onSelect={setItem} onPhoto={setPhoto} active={stop} dark={theme === 'dark'} />
+            <Store onSelect={setItem} onPhoto={setPhoto} onRestart={() => go(0)} active={stop} dark={theme === 'dark'} />
             <Preload all />
           </Suspense>
           <Rig target={target} onStop={setStop} reduced={reducedMotion} ready={ready} />

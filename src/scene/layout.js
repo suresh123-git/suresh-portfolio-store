@@ -6,7 +6,7 @@ export const WALL_X = 4.2
 export const SHELF_X = 3.25 // centre of each shelf run
 export const SHELF_DEPTH = 0.7
 export const CEILING = 4.6
-export const END_Z = -(stops.length - 1) * GAP - 7
+export const END_Z = -(stops.length - 1) * GAP - 5
 
 export const stopZ = (i) => -i * GAP
 
@@ -15,7 +15,7 @@ export const stopZ = (i) => -i * GAP
 // visitor turns their head (drag sideways, the side buttons or the arrow keys) to read a side.
 export const camStops = stops.map((s, i) => {
   if (s.id === 'entrance') return { z: 7.5, yaw: 0 }
-  if (s.checkout) return { z: stopZ(i) + 6.5, yaw: 0.06 }
+  if (s.checkout) return { z: stopZ(i) + 3.5, yaw: 0 } // close enough to read the end wall
   return { z: stopZ(i) + 5, yaw: 0 }
 })
 
