@@ -5,9 +5,10 @@ import { stops } from './data'
 import Store from './scene/Store'
 import { Cart, INTRO_Z, Rig } from './scene/Rig'
 import { motion } from './scene/motion'
-import { AisleNav, ItemCard, Loader, Panel, PhotoBox, RouteMap, TopBar } from './ui/Overlay'
+import { AisleNav, ItemCard, Loader, LookButtons, Panel, PhotoBox, RouteMap, TopBar } from './ui/Overlay'
 
 const LAST = stops.length - 1
+const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function hasWebGL() {
@@ -22,6 +23,7 @@ function hasWebGL() {
 export default function App() {
   const target = useRef(0)
   const snapTimer = useRef()
+  const stageRef = useRef()
   const [stop, setStop] = useState(0)
   const [moved, setMoved] = useState(false)
   const [ready, setReady] = useState(false)
@@ -33,7 +35,16 @@ export default function App() {
   const go = useCallback((i) => {
     if (motion.intro < 1) return
     target.current = Math.min(Math.max(i, 0), LAST)
+    motion.look = 0
     setMoved(true)
+  }, [])
+
+  // Turn the head one notch toward a side (1 = left, -1 = right): centre, then that shelf.
+  const turn = useCallback((dir) => {
+    if (motion.intro < 1) return
+    const m = motion.lookMax
+    const now = Math.round(motion.look / m)
+    motion.look = Math.min(Math.max(now + dir, -1), 1) * m
   }, [])
 
   // One scroll gesture, swipe or key press = one aisle, so every move is a single smooth glide.
@@ -71,46 +82,122 @@ export default function App() {
         acc = 0
       }
     }
-    let touchY = null
-    const onTouchStart = (e) => {
-      touchY = inUi(e) ? null : e.touches[0].clientY
+    // Drags on the 3D view (finger or mouse): up and down walks, following the finger and
+    // gliding on into the nearest aisle when it lifts; sideways turns the head toward a shelf.
+    const stage = stageRef.current
+    let g = null
+    const perStop = () => Math.min(window.innerHeight * 0.5, 420) // px of drag per aisle
+    const perTurn = () => Math.min(window.innerWidth * 0.7, 520) // px of drag per full side look
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi)
+    const onDown = (e) => {
+      if (!ready() || (e.pointerType === 'mouse' && e.button !== 0)) return
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, p0: motion.p, look0: motion.look, pts: [] }
+      dragged = false
     }
-    const onTouchMove = (e) => {
-      if (touchY === null) return
-      const dy = touchY - e.touches[0].clientY
-      if (Math.abs(dy) > 45) {
-        step(Math.sign(dy))
-        touchY = null
+    // A mouse drag still ends in a click; swallow it so a drag never opens the tag under it.
+    let dragged = false
+    const onClick = (e) => {
+      if (dragged) e.stopPropagation()
+      dragged = false
+    }
+    const onMove = (e) => {
+      if (!g || e.pointerId !== g.id) return
+      const dx = e.clientX - g.x
+      const dy = e.clientY - g.y
+      if (!g.axis) {
+        if (Math.hypot(dx, dy) < 10) return
+        dragged = true
+        // Pick one direction per drag, so walking never turns your head and vice versa.
+        g.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y'
+        g.x = e.clientX
+        g.y = e.clientY
+        if (g.axis === 'y') {
+          motion.look = 0
+          g.p0 = motion.p
+          setMoved(true)
+        } else {
+          motion.lookDragging = true
+        }
+        return
+      }
+      g.pts.push({ t: e.timeStamp, x: e.clientX, y: e.clientY })
+      if (g.pts.length > 8) g.pts.shift()
+      if (g.axis === 'y') {
+        // Finger up = walk forward, like pushing the floor behind you.
+        motion.drag = clamp(g.p0 - dy / perStop(), 0, LAST)
+      } else {
+        const m = motion.lookMax
+        // Finger right pulls the view right, which turns you left.
+        motion.look = clamp(g.look0 + (dx / perTurn()) * m * 2, -m * 1.2, m * 1.2)
       }
     }
-    const onTouchEnd = () => {
-      touchY = null
+    const onUp = (e) => {
+      if (!g || e.pointerId !== g.id) return
+      const pts = g.pts.filter((q) => e.timeStamp - q.t < 120)
+      const first = pts[0]
+      const span = first ? Math.max(e.timeStamp - first.t, 16) : 1
+      const vx = first ? (e.clientX - first.x) / span : 0 // px per ms
+      const vy = first ? (e.clientY - first.y) / span : 0
+      if (g.axis === 'y' && motion.drag !== null) {
+        const v = (-vy * 1000) / perStop() // aisles per second
+        const from = Math.round(g.p0)
+        // Coast a little in the flick's direction, but never more than one aisle past the finger.
+        let dest = Math.round(motion.drag + clamp(v * 0.3, -0.6, 0.6))
+        if (Math.abs(v) > 0.8 && dest === from) dest = from + Math.sign(v)
+        dest = clamp(dest, 0, LAST)
+        motion.release = v
+        target.current = dest
+        motion.drag = null
+        motion.seq++
+      } else if (g.axis === 'x') {
+        const m = motion.lookMax
+        const v = ((vx * 1000) / perTurn()) * m * 2 // radians per second
+        const aim = motion.look + v * 0.25
+        motion.look = Math.abs(aim) < m * 0.45 ? 0 : Math.sign(aim) * m
+        motion.lookDragging = false
+      }
+      g = null
     }
     const onKey = (e) => {
       if (e.target instanceof Element && e.target.closest('input, textarea')) return
-      if (['ArrowDown', 'ArrowRight', 'PageDown', 's', 'd'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) {
+      if (['ArrowLeft', 'a'].includes(e.key)) {
+        e.preventDefault()
+        turn(1)
+      } else if (['ArrowRight', 'd'].includes(e.key)) {
+        e.preventDefault()
+        turn(-1)
+      } else if (['ArrowDown', 'PageDown', 's'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) {
         e.preventDefault()
         step(1)
-      } else if (['ArrowUp', 'ArrowLeft', 'PageUp', 'w', 'a'].includes(e.key) || (e.key === ' ' && e.shiftKey)) {
+      } else if (['ArrowUp', 'PageUp', 'w'].includes(e.key) || (e.key === ' ' && e.shiftKey)) {
         e.preventDefault()
         step(-1)
       } else if (e.key === 'Home' && ready()) go(0)
       else if (e.key === 'End' && ready()) go(LAST)
     }
     window.addEventListener('wheel', onWheel, { passive: true })
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: true })
-    window.addEventListener('touchend', onTouchEnd)
+    stage.addEventListener('pointerdown', onDown)
+    stage.addEventListener('click', onClick, true)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('touchend', onTouchEnd)
+      stage.removeEventListener('pointerdown', onDown)
+      stage.removeEventListener('click', onClick, true)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      if (motion.drag !== null) {
+        motion.drag = null
+        motion.seq++
+      }
+      motion.lookDragging = false
       window.removeEventListener('keydown', onKey)
       clearTimeout(snapTimer.current)
     }
-  }, [go, modalOpen])
+  }, [go, turn, modalOpen])
 
   if (!webgl) {
     return (
@@ -126,7 +213,7 @@ export default function App() {
 
   return (
     <>
-      <div className="stage" aria-hidden="true">
+      <div className="stage" aria-hidden="true" ref={stageRef}>
         <Canvas flat camera={{ fov: 58, near: 0.1, far: 120, position: [0, 1.6, INTRO_Z] }} dpr={[1, 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }}>
           <color attach="background" args={['#fdf6e3']} />
           <fog attach="fog" args={['#fdf6e3', 18, 46]} />
@@ -146,9 +233,18 @@ export default function App() {
       <Panel stop={stops[stop]} onItem={setItem} onPhoto={setPhoto} />
       <AisleNav active={stop} onGo={go} />
       <RouteMap onGo={go} />
+      {ready && <LookButtons onTurn={turn} />}
       {ready && !moved && stop === 0 && (
         <p className="hint" aria-hidden="true">
-          <span className="mouse" /> Scroll, swipe or press ↓ to walk
+          {coarse ? (
+            <>
+              <span className="finger" /> Drag up to walk, sideways to look
+            </>
+          ) : (
+            <>
+              <span className="mouse" /> Scroll to walk, ← → to look around
+            </>
+          )}
         </p>
       )}
       {item && <ItemCard item={item} color={stops[stop].color} onClose={() => setItem(null)} />}

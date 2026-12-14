@@ -1,6 +1,6 @@
 import { Grid } from '@react-three/drei'
 import { colors, stops, ticker } from '../data'
-import { CEILING, END_Z, SHELF_X, WALL_X, sideOf, stopZ } from './layout'
+import { CEILING, END_Z, SHELF_X, WALL_X, stopZ } from './layout'
 import Shelf from './Shelf'
 import Label from './Label'
 import { BuildBoard, Counter, Doors, Entrance, JarsDisplay, KafkaDisplay, MoonDisplay, PhotoWall, PrinterDisplay, ReviewWall, RobotDisplay, StarDisplay, Ticker } from './Props'
@@ -131,44 +131,40 @@ export default function Store({ onSelect, onPhoto, active }) {
             </group>
           )
         }
-        const s = sideOf(i)
-        const tagSideX = -s * SHELF_X
         const Prop = props[stop.prop]
+        // Split the tags across both shelves: the first half on the right, the rest on the left.
+        const half = Math.ceil(stop.items.length / 2)
+        const sides = [
+          { x: SHELF_X, items: stop.items.slice(0, half), seed: i * 7 + 1, brands: stop.brands || [] },
+          { x: -SHELF_X, items: stop.items.slice(half), seed: i * 7 + 4, brands: stop.brands ? [...stop.brands.slice(4), ...stop.brands.slice(0, 4)] : [] },
+        ]
         return (
           <group key={stop.id}>
             <HangingSign z={z0 - 1.5} stop={stop} color={color} />
-            {stop.reviews ? (
-              <ReviewWall items={stop.items} color={color} onSelect={onSelect} x={tagSideX} flip={tagSideX > 0} zStart={z0 + 3} length={RUN} />
-            ) : (
-            <Shelf
-              x={tagSideX}
-              flip={tagSideX > 0}
-              zStart={z0 + 3}
-              length={RUN}
-              color={color}
-              palette={palettes[stop.color]}
-              seed={i * 7 + 1}
-              title={`${stop.no} · ${stop.label.toUpperCase()}`}
-              tags={stop.items}
-              onSelect={onSelect}
-              brands={stop.brands}
-              brandBoard={3}
-            />
+            {sides.map((side) =>
+              stop.reviews ? (
+                <ReviewWall key={side.x} items={side.items} color={color} onSelect={onSelect} x={side.x} flip={side.x > 0} zStart={z0 + 3} length={RUN} />
+              ) : (
+                <Shelf
+                  key={side.x}
+                  x={side.x}
+                  flip={side.x > 0}
+                  zStart={z0 + 3}
+                  length={RUN}
+                  color={color}
+                  palette={palettes[stop.color]}
+                  seed={side.seed}
+                  title={`${stop.no} · ${stop.label.toUpperCase()}`}
+                  tags={side.items}
+                  onSelect={onSelect}
+                  brands={side.brands}
+                  brandBoard={3}
+                />
+              ),
             )}
-            <Shelf
-              x={-tagSideX}
-              flip={-tagSideX > 0}
-              zStart={z0 + 3}
-              length={RUN}
-              color={color}
-              palette={palettes[stop.color]}
-              seed={i * 7 + 4}
-              title={`${stop.no} · ${stop.label.toUpperCase()}`}
-              brands={stop.brands ? [...stop.brands.slice(4), ...stop.brands.slice(0, 4)] : []}
-            />
-            {Prop && <Prop position={[s * 1.4, 0, z0 - 6]} />}
+            {Prop && <Prop position={[-1.4, 0, z0 - 6]} />}
             {stop.photos && (
-              <PhotoWall photos={stop.photos} onOpen={onPhoto} facing={tagSideX > 0 ? -1 : 1} position={[tagSideX - Math.sign(tagSideX) * 0.38, 3.12, z0 - 0.4]} />
+              <PhotoWall photos={stop.photos} onOpen={onPhoto} facing={-1} position={[SHELF_X - 0.38, 3.12, z0 - 0.4]} />
             )}
           </group>
         )

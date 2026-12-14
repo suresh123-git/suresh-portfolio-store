@@ -104,6 +104,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hint { position: fixed; z-index: 9; bottom: 86px; left: 50%; transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: 10px; background: var(--ink); color: var(--cream); font: 600 14px var(--body); padding: 8px 16px; border-radius: 999px; animation: float 2s ease-in-out infinite; white-space: nowrap; }
 .mouse { width: 14px; height: 22px; border: 2px solid var(--cream); border-radius: 8px; position: relative; }
 .mouse::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: 5px; background: var(--sun); transform: translateX(-50%); animation: wheel 1.4s ease-in-out infinite; }
+.finger { width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 3px rgba(255,255,255,.25); animation: swipeUp 1.6s ease-in-out infinite; }
+@keyframes swipeUp { 0% { transform: translateY(5px); opacity: 0; } 25% { opacity: 1; } 70% { transform: translateY(-6px); opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
 @keyframes float { 50% { transform: translate(-50%, -5px); } }
 @keyframes wheel { 60% { top: 10px; opacity: 0; } 100% { top: 4px; opacity: 0; } }
 
@@ -206,3 +208,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .build dt { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .05em; padding-top: 2px; }
 .build dd { margin: 0; }
 .build a { font: 700 14px var(--display); }
+
+/* Look-left / look-right buttons at the screen edges */
+.look button { position: fixed; z-index: 8; top: 50%; width: 46px; height: 46px; margin-top: -23px; display: grid; place-items: center; padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 4px 0 var(--ink); font: 800 30px/1 var(--display); cursor: pointer; transition: transform .2s ease, background .2s ease, opacity .2s ease; }
+.look button span { margin-top: -4px; }
+.look button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.look-l { left: calc(min(370px, 100vw - 28px) + 34px); }
+.look-r { right: 66px; }
+.look[data-side="1"] .look-l, .look[data-side="-1"] .look-r { background: var(--sun); }
+.look[data-side="1"] .look-l span { transform: scaleX(-1); }
+.look[data-side="-1"] .look-r span { transform: scaleX(-1); }
+@media (max-width: 720px) {
+  .look button { width: 42px; height: 42px; margin-top: -60px; opacity: .92; }
+  .look-l { left: 10px; }
+  .look-r { right: 10px; }
+}

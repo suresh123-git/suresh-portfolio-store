@@ -50,7 +50,7 @@ export const stops = [
     title: "I'm Suresh.",
     role: 'Senior Software Engineer · Backend & Agentic AI',
     summary:
-      'Six aisles, 4+ years of backends that hold up under load and AI agents that think. Scroll, swipe or use the arrow keys to walk. Click anything with a tag.',
+      'Six aisles, 4+ years of backends that hold up under load and AI agents that think. Scroll or drag up to walk, drag sideways to look at both shelves. Tap anything with a tag.',
     items: [
       { tag: 'Experience', price: '4+ yrs', text: 'Cloud-native backends in Node.js, NestJS, Kafka and AWS, and now agentic AI with LangGraph, MCP and RAG.' },
       { tag: 'Now at', price: 'Coforge', text: 'Senior Software Engineer at Coforge, building for Eli Lilly. Before that, nearly four years at Akrivia Automation.' },
