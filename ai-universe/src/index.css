@@ -19,6 +19,8 @@ body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antial
 button { font: inherit; }
 
 .app { position: fixed; inset: 0; overflow: hidden; }
+/* On tablets and desktops keep the phone layout as a centred column. */
+@media (min-width: 600px) { .app { max-width: 460px; margin: 0 auto; border-inline: 1px solid #1c1b36; } }
 .app__canvas { position: absolute !important; inset: 0; touch-action: none; }
 
 /* Overlay pieces sit above the canvas; only their own boxes catch taps. */
