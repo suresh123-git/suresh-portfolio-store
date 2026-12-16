@@ -1,0 +1,8 @@
+{
+  "appId": "com.aiuniverse.app",
+  "appName": "AI Universe",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#07070F"
+  }
+}
