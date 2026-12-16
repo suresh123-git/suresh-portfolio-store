@@ -17,8 +17,11 @@ export function TopBar({ theme, onTheme }) {
         <a className="pill ghost" href={profile.portfolio} target="_blank" rel="noreferrer">
           Classic<span className="short-hide">site</span> ↗
         </a>
+        <a className="pill ghost" href={profile.metro} target="_blank" rel="noreferrer" title="The same career as a 3D metro city">
+          Metro<span className="short-hide">city</span> ↗
+        </a>
         <a className="pill" href={profile.resume} download={profile.resumeFile} target="_blank" rel="noreferrer">
-          Resume ↓
+          <span className="short-hide-r">Resume</span><span className="short-show">CV</span> ↓
         </a>
         {onTheme && (
           <button

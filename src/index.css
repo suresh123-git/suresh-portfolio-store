@@ -158,6 +158,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fallback-card h1 { margin: 0 0 8px; font: 800 30px/1.1 var(--display); }
 
 /* ---------- small screens ---------- */
+.short-show { display: none; }
 @media (max-width: 720px) {
   .brand-text, .short-hide { display: none; }
   .brand { padding: 4px; }
@@ -267,4 +268,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .auto-l { display: none; }
   .auto-ic { margin-left: 3px; }
   .auto.on .auto-ic { margin-left: 0; }
+}
+
+/* the narrowest phones: Resume shortens to CV so all four buttons fit */
+@media (max-width: 400px) {
+  .short-hide-r { display: none; }
+  .short-show { display: inline; }
+  .top-links { gap: 5px; }
+  .top .pill { padding: 6px 9px; font-size: 13px; white-space: nowrap; }
+  .top .theme-btn { width: 36px; height: 36px; }
 }

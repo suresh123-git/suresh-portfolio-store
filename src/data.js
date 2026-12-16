@@ -10,6 +10,8 @@ export const profile = {
   resumeFile: 'Suresh_Lingala_Backend.pdf',
   // The classic, scrollable portfolio.
   portfolio: 'https://sureshlingala.onrender.com',
+  // The same career as a miniature metro city to ride around (repo: suresh-portfolio-3d).
+  metro: 'https://suresh-portfolio-3d.onrender.com',
 }
 
 export const colors = {
