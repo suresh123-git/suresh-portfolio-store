@@ -1,5 +1,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { PerfProbe, PerfPanel } from '../perf/PerfMeter.jsx';
+
+const SHOW_PERF = import.meta.env.VITE_SHOW_PERF !== 'false';
 import { createClock } from './clock.js';
 import { ClockDriver, useClock, beatAt } from './anim.js';
 
@@ -81,9 +84,11 @@ export default function Player({ explainer, closing = false, watchedBefore = fal
             {!closing && <Scene clock={clock} yaw={yaw} onHotspot={openCard} />}
           </Suspense>
           <ClockDriver clock={clock} />
+          {SHOW_PERF && <PerfProbe />}
         </Canvas>
         {hint && <span className="viewport__hint">Drag to look around · tap the numbered dots</span>}
         {script.note && <span className="viewport__note">{script.note}</span>}
+        {SHOW_PERF && <div className="perf-slot"><PerfPanel /></div>}
 
         {card && (
           <div className="hotcard" role="dialog" aria-label={card.title}>

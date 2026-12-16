@@ -80,19 +80,25 @@ share. After any code change, run `npm run sync` and press Run again.
 ## Gate 1 check: 30 fps on a cheap phone
 
 Do this on the cheapest Android phone you can borrow (₹10,000 class, about 2022).
+The FPS badge shows on Home (under the title) and in the player (top right of the
+3D view). Each screen measures on its own and ignores its first 2 seconds.
+**pass** means the slowest second in the last 10 was at least 30 fps.
 
 1. Install the debug APK and open the app.
-2. Leave it on the home screen for 15 seconds. The badge should read **pass**
-   (lowest second in the last 10 is at least 30 fps).
-3. Drag the universe around for 10 seconds and check the badge again.
-4. Tap the badge and note the numbers below.
+2. **Home, idle:** wait 15 seconds, then read the badge.
+3. **Home, dragging:** drag the universe around for 10 seconds, then read it again.
+4. **Player:** tap "Land here" on Attention. Read the badge at about 0:15, then drag
+   to 0:40 (thick beams) and read it after 10 seconds, then drag to 1:20 (all beams).
+5. Tap the badge for draw calls, triangles and pixel ratio, and write them down.
+6. Optional: does the phone get warm after the full 90 seconds?
 
-| Phone | fps idle | fps while dragging | Pass? |
-| --- | --- | --- | --- |
-|  |  |  |  |
+| Phone | Home idle | Home dragging | Player 0:15 | Player 0:40 | Player 1:20 | Pixel ratio | Pass? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |  |  |
 
-If it fails: first try capping the pixel ratio at 1.5 (`dpr={[1, 1.5]}` in
-`src/App.jsx`), then lower the star count in `src/scene/Universe.jsx`.
+If it fails: first cap the pixel ratio at 1.5 (`dpr={[1, 1.5]}` on the `Canvas` in
+`src/App.jsx` and `src/player/Player.jsx`), then lower the star count in
+`src/scene/Universe.jsx`.
 
 To hide the meter in a build: `VITE_SHOW_PERF=false npm run sync`.
 

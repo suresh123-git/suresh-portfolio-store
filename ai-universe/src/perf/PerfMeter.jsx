@@ -9,13 +9,17 @@ const stats = { frames: 0, last: performance.now(), fps: 0, samples: [], calls: 
 
 export function PerfProbe() {
   const { gl } = useThree();
+  // Each screen measures on its own: start fresh, and skip its first 2 s again.
+  useEffect(() => {
+    Object.assign(stats, { frames: 0, last: performance.now(), fps: 0, samples: [], started: performance.now() });
+  }, []);
   useFrame(() => {
     stats.frames++;
     const now = performance.now();
     if (now - stats.last >= 1000) {
       stats.fps = (stats.frames * 1000) / (now - stats.last);
       // Skip the first 2 seconds: loading and shader compiling are not the steady state.
-      if (now - start > 2000) stats.samples.push(stats.fps);
+      if (now - (stats.started ?? start) > 2000) stats.samples.push(stats.fps);
       if (stats.samples.length > 10) stats.samples.shift();
       stats.frames = 0;
       stats.last = now;
