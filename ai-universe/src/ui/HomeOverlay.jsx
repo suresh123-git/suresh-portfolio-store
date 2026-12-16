@@ -27,21 +27,17 @@ export function TopBar({ player }) {
   );
 }
 
-export function MoonCard({ moon, total, explored, available, onLand }) {
+export function MoonCard({ moon, total, explored, available, quizAced = false, onLand }) {
   const status = moon.status === 'explored' ? 'Explored' : moon.status === 'next' ? 'Next moon' : 'Locked';
-  // Week 2: only the Attention pilot exists, so it can be opened even while locked.
-  const label = !available ? 'Coming soon'
-    : moon.status === 'explored' ? 'Watch again'
-    : moon.status === 'locked' ? 'Watch the pilot'
-    : 'Land here';
+  const label = !available ? 'Coming soon' : moon.status === 'explored' ? 'Watch again' : 'Land here';
   return (
     <section className="card" aria-live="polite">
       <div className="card__meta">
         <span className="card__eyebrow">PLANET LLM · {explored} OF {total} MOONS</span>
-        <span className="chip">{moon.status === 'explored' ? 'Done' : '+50 XP'}</span>
+        <span className="chip">{moon.status !== 'explored' ? '+50 XP' : quizAced ? 'Done' : 'Quiz +20 XP'}</span>
       </div>
       <p className="card__title">{status}: {moon.name}</p>
-      <p className="card__body">{moon.blurb} {moon.length} in 3D, then a 3-question quiz.</p>
+      <p className="card__body">{moon.blurb} {moon.length} in 3D, then a 3-question quiz.{available ? '' : ' This moon arrives in a later update.'}</p>
       <button className="cta" disabled={!available} onClick={onLand}>{label}</button>
     </section>
   );

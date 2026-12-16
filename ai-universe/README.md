@@ -1,8 +1,9 @@
-# AI Universe (week 2)
+# AI Universe (week 3)
 
 An offline Android app that explains AI with short, interactive 3D explainers.
-Weeks 1 and 2 of the build plan are in: the 3D "AI universe" home screen in a
-native Android shell, the explainer player, and one pilot explainer (Attention).
+Weeks 1 to 3 of the build plan are in: the 3D "AI universe" home screen in a
+native Android shell, the explainer player, one pilot explainer (Attention),
+the quiz, and saved progress (XP, levels, streak).
 
 Stack: React 19, Vite, three.js + React Three Fiber, Capacitor 9 (Android).
 Everything, fonts included, is bundled into the app. It needs no internet.
@@ -30,6 +31,24 @@ Everything, fonts included, is bundled into the app. It needs no internet.
   (set `audio` in `script.js`; the player then follows the audio's clock).
 - **Android back button** leaves the player, then closes the app.
 - The other moons say "Coming soon" until their explainers exist.
+
+## What's in week 3
+
+- **Quiz:** 3 questions after an explainer. Tap an answer to see right or wrong and
+  why, then move on. It opens from the end card, or from the bar under the player
+  once the explainer has been watched to the end.
+- **"Moon explored" screen:** quiz score, XP earned, streak, level bar, and the
+  Planet LLM badge progress (moons explored out of 6).
+- **Saved progress** on the phone (localStorage, kept between launches, never sent anywhere):
+  - +30 XP the first time an explainer is watched to the end; +20 XP the first
+    time its quiz is 3 of 3. Replays earn nothing extra.
+  - A new level every 200 XP (Newcomer, Stargazer, Explorer, …).
+  - Streak: days in a row with at least one explainer or quiz. Missing a day resets it.
+- **Home** now uses the saved progress: watched moons turn cyan, the next moon with
+  an explainer pulses, and the top bar shows real level, streak and XP.
+- **Android back button** goes back one screen, and closes the app from Home.
+- **Reset progress (testing):** open the FPS badge on Home, then tap "Reset progress".
+- `npm test` checks the streak, level and XP rules.
 
 ## Run it in a browser
 
@@ -83,10 +102,13 @@ To hide the meter in a build: `VITE_SHOW_PERF=false npm run sync`.
 | --- | --- |
 | `src/scene/Universe.jsx` | The 3D scene: planet, orbit, moons, stars, camera fit |
 | `src/ui/HomeOverlay.jsx` | Top bar, moon card, bottom navigation |
-| `src/data/universe.js` | Planet, moons and sample progress |
+| `src/data/universe.js` | Planet and moons (content only) |
 | `src/perf/PerfMeter.jsx` | FPS probe and badge |
 | `src/player/` | Player screen, master clock, animation helpers, hotspots |
 | `src/explainers/index.js` | Which moons have an explainer (loaded on demand) |
-| `src/explainers/attention/` | `script.js` (beats, captions, hotspots) and `Scene.jsx` (what moves) |
+| `src/explainers/attention/` | `script.js` (beats, captions, hotspots, quiz) and `Scene.jsx` (what moves) |
+| `src/data/progress.js` | Saved XP, levels, streak and explored moons (the rules live here) |
+| `src/screens/Quiz.jsx`, `src/screens/Reward.jsx` | Quiz and "Moon explored" screens |
+| `tests/progress.test.mjs` | Checks for the progress rules (`npm test`) |
 | `src/three/DomLabel.jsx` | Light text labels pinned to 3D points (used instead of drei's `Html`) |
 | `capacitor.config.json` | App id `com.aiuniverse.app`, name, web folder |

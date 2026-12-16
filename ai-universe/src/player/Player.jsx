@@ -16,7 +16,7 @@ const I = {
   close: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>,
 };
 
-export default function Player({ explainer, closing = false, onExit }) {
+export default function Player({ explainer, closing = false, watchedBefore = false, onFinished, onQuiz, onExit }) {
   const { script, Scene } = explainer;
   const clock = useMemo(() => createClock(script.duration), [script]);
   useClock(clock);
@@ -38,6 +38,13 @@ export default function Player({ explainer, closing = false, onExit }) {
   }, [clock, script]);
 
   useEffect(() => { const id = setTimeout(() => setHint(false), 7000); return () => clearTimeout(id); }, []);
+
+  // Reaching the end counts as watched (XP and streak are saved by the parent).
+  const [finished, setFinished] = useState(false);
+  useEffect(() => {
+    if (clock.ended && !finished) { setFinished(true); onFinished?.(); }
+  }, [clock.ended, finished, onFinished]);
+  const quizOpen = finished || watchedBefore;
 
   const openCard = (h) => { resumeAfterCard.current = clock.playing; clock.pause(); setCard(h); };
   const closeCard = () => { setCard(null); if (resumeAfterCard.current) clock.play(); };
@@ -93,10 +100,11 @@ export default function Player({ explainer, closing = false, onExit }) {
           <div className="endcard">
             <p className="endcard__eyebrow">END OF EXPLAINER</p>
             <p className="endcard__title">{script.title}</p>
-            <p className="endcard__body">The 3-question quiz and XP arrive in week 3.</p>
+            <p className="endcard__body">Three quick questions to lock it in. Get all three right for +20 XP.</p>
+            <button className="cta" onClick={onQuiz}>Take the quiz</button>
             <div className="endcard__row">
               <button className="cta cta--ghost" onClick={() => clock.play()}>Watch again</button>
-              <button className="cta" onClick={onExit}>Back to the universe</button>
+              <button className="cta cta--ghost" onClick={onExit}>Back to the universe</button>
             </div>
           </div>
         )}
@@ -129,10 +137,10 @@ export default function Player({ explainer, closing = false, onExit }) {
         </div>
       </div>
 
-      <div className="nextup" aria-disabled="true">
+      <button className="nextup" disabled={!quizOpen} onClick={onQuiz}>
         {I.quiz}
-        <div><p className="nextup__title">Then: 3-question quiz</p><p className="nextup__sub">+20 XP · arrives in week 3</p></div>
-      </div>
+        <div><p className="nextup__title">{quizOpen ? 'Take the 3-question quiz' : 'Then: 3-question quiz'}</p><p className="nextup__sub">+20 XP for 3 of 3 · {quizOpen ? 'ready' : 'opens at the end'}</p></div>
+      </button>
     </div>
   );
 }

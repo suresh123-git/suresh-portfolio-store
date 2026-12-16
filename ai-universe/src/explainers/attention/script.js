@@ -28,4 +28,25 @@ export const script = {
     { id: 'cat-score', number: 2, from: 36, to: 90, title: '62% on “cat”', body: '“it” gives “cat” the most attention. During training the model saw many sentences where tired things are animals, so this link scores high.' },
     { id: 'qkv', number: 3, from: 62, to: 90, title: 'Query, key, value', body: 'Inside a real model, each word makes a query (what I’m looking for), a key (what I contain) and a value (what I pass on). Score = how well a query matches a key.' },
   ],
+  // Asked after the explainer. `answer` is the index of the right option.
+  quiz: [
+    {
+      q: 'In “The cat sat because it was tired”, which word does “it” pay the most attention to?',
+      options: ['The', 'cat', 'sat', 'tired'],
+      answer: 1,
+      why: '“cat” got 62% of the attention: it’s the thing “it” refers to.',
+    },
+    {
+      q: 'The attention percentages one word gives to all the others add up to…',
+      options: ['It depends on the sentence', '50%', '100%'],
+      answer: 2,
+      why: 'Scores are turned into shares of a whole, so they always add up to 100%.',
+    },
+    {
+      q: 'After attention, what does the word “it” carry?',
+      options: ['Only its own meaning', 'A blend of other words’ meaning, weighted by attention', 'The next word the model will write'],
+      answer: 1,
+      why: '“it” mixes in the other words’ meaning by their percentages, so it now carries the idea of “cat”.',
+    },
+  ],
 };

@@ -199,10 +199,10 @@ function CameraFit() {
   return null;
 }
 
-export default function Universe({ selectedId, onSelect }) {
+export default function Universe({ moons: moonList = planetLLM.moons, selectedId, onSelect }) {
   const glow = useGlowTexture();
   const moons = useRef();
-  const count = planetLLM.moons.length;
+  const count = moonList.length;
 
   // Slow drift of the moons; the user can also drag to rotate the whole view.
   useFrame((_, dt) => { if (moons.current) moons.current.rotation.y += dt * 0.04; });
@@ -218,7 +218,7 @@ export default function Universe({ selectedId, onSelect }) {
         <PlanetLLM glow={glow} />
         <OrbitPath />
         <group ref={moons}>
-          {planetLLM.moons.map((moon, i) => (
+          {moonList.map((moon, i) => (
             <Moon
               key={moon.id}
               moon={moon}

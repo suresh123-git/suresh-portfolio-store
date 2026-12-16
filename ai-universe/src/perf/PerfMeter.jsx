@@ -1,3 +1,4 @@
+import { resetProgress } from '../data/progress.js';
 import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
@@ -54,6 +55,7 @@ export function PerfPanel() {
       <div className="perf__row"><span>triangles</span><span>{(stats.triangles / 1000).toFixed(1)}k</span></div>
       <div className="perf__row"><span>pixel ratio</span><span>{stats.dpr.toFixed(2)}</span></div>
       <button className="perf__hide" onClick={() => setOpen(false)}>Hide</button>
+      <button className="perf__reset" onClick={() => { if (window.confirm('Reset XP, streak and explored moons?')) resetProgress(); }}>Reset progress (testing)</button>
     </div>
   );
 }
