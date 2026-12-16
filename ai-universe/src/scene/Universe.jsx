@@ -1,6 +1,7 @@
 import { useMemo, useRef, useLayoutEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
+import DomLabel from '../three/DomLabel.jsx';
 import * as THREE from 'three';
 import { planetLLM, lockedPlanets } from '../data/universe.js';
 
@@ -73,9 +74,7 @@ function Stars({ count = 1200 }) {
 
 function Label({ children, tone = 'normal' }) {
   return (
-    <Html center distanceFactor={undefined} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={`scene-label scene-label--${tone}`}>{children}</span>
-    </Html>
+    <DomLabel className={`scene-label scene-label--${tone}`} text={[].concat(children).join('')} zIndex={10} />
   );
 }
 

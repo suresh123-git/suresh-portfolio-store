@@ -1,8 +1,8 @@
-# AI Universe (week 1)
+# AI Universe (week 2)
 
 An offline Android app that explains AI with short, interactive 3D explainers.
-This folder is week 1 of the build plan: the 3D "AI universe" home screen running
-inside a native Android shell, with an FPS meter for the first go/no-go check.
+Weeks 1 and 2 of the build plan are in: the 3D "AI universe" home screen in a
+native Android shell, the explainer player, and one pilot explainer (Attention).
 
 Stack: React 19, Vite, three.js + React Three Fiber, Capacitor 9 (Android).
 Everything, fonts included, is bundled into the app. It needs no internet.
@@ -16,6 +16,20 @@ Everything, fonts included, is bundled into the app. It needs no internet.
   triangles and pixel ratio. It ignores the first 2 seconds, then reports the
   lowest second of the last 10.
 - **Android project** in `android/`, locked to portrait, with a dark background.
+
+## What's in week 2
+
+- **Player:** opens when you tap the Attention moon, then "Watch the pilot".
+  Play/pause, ±10 s, speed (1×, 1.25×, 1.5×, 0.75×), captions on/off and a scrubber
+  with a tick per beat. Drag the 3D view sideways to look around. It pauses when the
+  app goes to the background.
+- **Hotspots:** numbered dots in the scene. Tapping one pauses and opens a short card.
+- **Attention pilot (90 s, 7 beats):** "it" sends a beam to every word, the beams
+  thicken by score, the scores become percentages, and "it" blends in "cat".
+  Scores are illustrative. Captions stand in for narration until it is recorded
+  (set `audio` in `script.js`; the player then follows the audio's clock).
+- **Android back button** leaves the player, then closes the app.
+- The other moons say "Coming soon" until their explainers exist.
 
 ## Run it in a browser
 
@@ -71,4 +85,8 @@ To hide the meter in a build: `VITE_SHOW_PERF=false npm run sync`.
 | `src/ui/HomeOverlay.jsx` | Top bar, moon card, bottom navigation |
 | `src/data/universe.js` | Planet, moons and sample progress |
 | `src/perf/PerfMeter.jsx` | FPS probe and badge |
+| `src/player/` | Player screen, master clock, animation helpers, hotspots |
+| `src/explainers/index.js` | Which moons have an explainer (loaded on demand) |
+| `src/explainers/attention/` | `script.js` (beats, captions, hotspots) and `Scene.jsx` (what moves) |
+| `src/three/DomLabel.jsx` | Light text labels pinned to 3D points (used instead of drei's `Html`) |
 | `capacitor.config.json` | App id `com.aiuniverse.app`, name, web folder |

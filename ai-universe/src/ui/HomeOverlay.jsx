@@ -27,8 +27,13 @@ export function TopBar({ player }) {
   );
 }
 
-export function MoonCard({ moon, index, total, explored }) {
+export function MoonCard({ moon, total, explored, available, onLand }) {
   const status = moon.status === 'explored' ? 'Explored' : moon.status === 'next' ? 'Next moon' : 'Locked';
+  // Week 2: only the Attention pilot exists, so it can be opened even while locked.
+  const label = !available ? 'Coming soon'
+    : moon.status === 'explored' ? 'Watch again'
+    : moon.status === 'locked' ? 'Watch the pilot'
+    : 'Land here';
   return (
     <section className="card" aria-live="polite">
       <div className="card__meta">
@@ -37,9 +42,7 @@ export function MoonCard({ moon, index, total, explored }) {
       </div>
       <p className="card__title">{status}: {moon.name}</p>
       <p className="card__body">{moon.blurb} {moon.length} in 3D, then a 3-question quiz.</p>
-      <button className="cta" disabled title="The player arrives in weeks 2–3">
-        {moon.status === 'locked' ? `Explore moon ${index} first` : moon.status === 'explored' ? 'Watch again · player in week 2' : 'Land here · player in week 2'}
-      </button>
+      <button className="cta" disabled={!available} onClick={onLand}>{label}</button>
     </section>
   );
 }
