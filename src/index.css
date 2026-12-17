@@ -164,9 +164,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .brand { padding: 4px; }
   .top-links { gap: 7px; }
   .theme-btn { width: 40px; height: 40px; font-size: 16px; }
-  .brand { padding-right: 12px; }
   .brand-text b { font-size: 15px; }
   .pill { padding: 7px 13px; font-size: 14px; }
+  /* top bar: every button keeps its label on one line and its size */
+  .top .pill, .brand { flex: none; white-space: nowrap; }
   .panel { top: auto; bottom: 78px; left: 10px; width: calc(100vw - 20px); max-height: 52vh; border-radius: 20px; box-shadow: 0 5px 0 var(--c); }
   .panel-head b { font-size: 20px; }
   .no { width: 40px; height: 40px; font-size: 17px; }
@@ -270,11 +271,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .auto.on .auto-ic { margin-left: 0; }
 }
 
-/* the narrowest phones: Resume shortens to CV so all four buttons fit */
-@media (max-width: 400px) {
+/* most phones: Resume shortens to CV so all four buttons fit on one line */
+@media (max-width: 440px) {
   .short-hide-r { display: none; }
   .short-show { display: inline; }
   .top-links { gap: 5px; }
-  .top .pill { padding: 6px 9px; font-size: 13px; white-space: nowrap; }
+  .top .pill { padding: 6px 10px; font-size: 13px; }
   .top .theme-btn { width: 36px; height: 36px; }
+}
+
+/* the narrowest phones (320–380 px): a little less padding all round so the bar fits */
+@media (max-width: 380px) {
+  .top { left: 8px; right: 8px; gap: 6px; }
+  .top-links { gap: 4px; }
+  .top .pill { padding: 6px 8px; font-size: 12.5px; }
+  .top .theme-btn { width: 34px; height: 34px; }
 }

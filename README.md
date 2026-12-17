@@ -10,8 +10,8 @@ Companion to the classic portfolio at https://sureshlingala.onrender.com.
 |---|---|
 | Opening | Sliding doors open and the cart rolls in |
 | 00 Entrance | Welcome arch with an LED ticker, reception desk with chai, portrait |
-| 01 Akrivia | Kafka racks and conveyor, price tags for each win (−40% deploys, 100K+/day…) |
-| 02 Coforge | PDF factory printer, AWS crates, the DynamoDB trade-off |
+| 01 Coforge | PDF factory printer, AWS crates, the DynamoDB trade-off |
+| 02 Akrivia | Kafka racks and conveyor, price tags for each win (−40% deploys, 100K+/day…) |
 | 03 AI Lab | Robot agent, runner-up trophy, Demo Day photos |
 | 04 Moonlight | Floating moon and the open-source plugin |
 | 05 Stack | Skills as shelf labels ("4 in stock"), a podium of labelled jars |
