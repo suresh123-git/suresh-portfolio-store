@@ -6,8 +6,8 @@ export const profile = {
   email: 'lingalasuresh0606@gmail.com',
   linkedin: 'https://www.linkedin.com/in/lingalasuresh',
   github: 'https://github.com/suresh123-git',
-  resume: './resume/Suresh_Lingala_Backend.pdf',
-  resumeFile: 'Suresh_Lingala_Backend.pdf',
+  resume: './resume/Suresh_Lingala_AI_Engineer.pdf',
+  resumeFile: 'Suresh_Lingala_AI_Engineer.pdf',
   // The classic, scrollable portfolio.
   portfolio: 'https://sureshlingala.onrender.com',
   // The same career as a miniature metro city to ride around (repo: suresh-portfolio-3d).
