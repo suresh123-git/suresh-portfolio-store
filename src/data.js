@@ -117,7 +117,7 @@ export const stops = [
     label: 'AI Lab',
     color: 'tomato',
     prop: 'robot',
-    brands: ['Vertex AI', 'Chirp', 'LangGraph', 'MongoDB', 'NestJS', 'React', 'GCP', 'RAG', 'MCP', 'Voice agent', 'Forecasting', 'Inventory', 'Telugu', 'Hindi', 'English', 'Smart Health'],
+    brands: ['Vertex AI', 'Chirp', 'LangGraph', 'MongoDB', 'NestJS', 'React', 'GCP', 'RAG', 'MCP', 'Voice agent', 'Forecasting', 'Inventory', 'Multilingual', 'Speech-to-text', 'Text-to-speech', 'Smart Health'],
     kicker: 'Aisle 03 · Google Build with AI 2026',
     title: 'Runner-up, nationally',
     sign: 'AI Lab',
